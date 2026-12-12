@@ -48,9 +48,8 @@ Neither is universally better.
 | Tuning | Add or relax rules by hand | Set a threshold, with the trade-off made explicit |
 | Effort to build | Low | Higher |
 
-In practice most offices use both. A deterministic rule on the cases that have
-good identifiers is fast, defensible and easy to document. A probabilistic model
-picks up the harder residue. Deterministic linkage also makes an excellent
+In practice, a common production design uses both: deterministic linkage for high-confidence
+cases with strong identifiers, followed by probabilistic linkage for the unresolved residue. Deterministic linkage also makes an excellent
 benchmark: if a probabilistic model cannot beat a well-designed rule, that is
 worth knowing before you publish anything.
 
@@ -145,25 +144,7 @@ Offices that have done this consistently report the same lesson: start the
 approvals in parallel with the technical work, not after it. Section 4 goes into
 what has to be in place.
 
-## Are you ready to start?
-
-Before Section 2, it is worth checking that the following are true, or that you
-know how you will make them true.
-
-- You can state the **statistical question** the linked data will answer, and
-  what would change if you had the answer.
-- You have identified **two or more sources** that plausibly cover the same
-  people.
-- You know which **identifying variables** each source holds, and roughly how
-  complete they are. If you do not, that is chapter 2.2's job.
-- You know **who controls each source** and what their agreement would require.
-- You have a view on whether a **usable common identifier** exists. If one does,
-  say so and use it; the value of this toolkit to you is then mostly in the
-  quality and documentation chapters.
-- You can name a **plausible legal basis**, even if it is not yet secured.
-
-If most of that holds, Section 2 takes it from a use case to a linked dataset, one step at a time, with code that
-runs at every step.
+The [next chapter](readiness-check.md) is a short checklist to go through before you begin.
 
 [^1]: ADR UK (2020). *Trust, Security and Public Interest: Striking the Balance.
 A review of previous literature on public attitudes towards the sharing and

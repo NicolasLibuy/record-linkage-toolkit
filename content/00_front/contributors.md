@@ -5,16 +5,16 @@
 This toolkit was prepared by the United Nations Statistics Division (UNSD) under
 the **Data for Now** initiative.
 
-UNSD wishes to acknowledge **Mr. Nicolas Libuy**, UNSD consultant, and the lead
+UNSD wishes to acknowledge **Nicolas Libuy**, UNSD consultant, and the lead
 drafter of this toolkit. It was prepared under the overall guidance and direction
 of **Faryal Ahmed**, Statistician and Coordinator of the Data for Now initiative,
 and **Samrat Maskey**, Statistician at UNSD.
 
 ## Participating national statistical offices
 
-The training programme that produced this material ran from May to August 2026
-with teams from eight offices, whose questions, data problems and project work
-shaped what the toolkit covers and how much detail each step needed:
+The material was initially developed for a training programme that ran from May to
+August 2026 with teams from eight national statistical offices, whose questions, data
+problems and project work shaped what the toolkit covers and how much detail each step needed:
 
 - Bhutan — National Statistics Bureau
 - Dominican Republic — Oficina Nacional de Estadística
@@ -41,10 +41,9 @@ toolkit and/or provided technical input through the training programme:
 
 ## Data
 
-The synthetic registers used throughout the toolkit reproduce the frequency and
-error structure of administrative registers held by the **Instituto Nacional de
-Estadísticas (INE) of Chile**, which supplied the frequency tables they were
-generated from. They contain no real records. See
+The registers used throughout the toolkit are synthetic data based on frequency
+tables supplied by the **Instituto Nacional de Estadísticas (INE) of Chile**.
+They contain no real records. See
 [`data/README.md`](../../data/README.md).
 
 ## Contributing
@@ -54,7 +53,8 @@ This is a living resource, and it is open beyond the eight offices above.
 **Country practices.** If your office has implemented record linkage and is
 using it in the production of official statistics, we would like to publish it.
 The criterion is implementation: a case is included once linkage is in
-production or in use, not while it is still a proposal. The submission outline is in Section 5, Country case examples.
+production or in use, not while it is still a proposal. See
+[Submit your country case](../05_practices/country-case-examples.md).
 
 **Corrections and questions.** Open an issue in the
 [repository](https://github.com/NicolasLibuy/record-linkage-toolkit/issues).

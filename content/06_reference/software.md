@@ -7,21 +7,24 @@ that cannot use Python has other options.
 
 ## What this toolkit uses
 
-| Package | Role | Version pinned here |
-|:--|:--|:--|
-| [Splink](https://moj-analytical-services.github.io/splink/) | Probabilistic linkage: settings, blocking, comparisons, EM estimation, clustering, evaluation | `>=4.0.17,<5` |
-| [DuckDB](https://duckdb.org/) | The SQL engine Splink executes against | `>=1.0` |
-| [pandas](https://pandas.pydata.org/) | Data preparation | `>=2.0` |
-| [phonetics](https://pypi.org/project/phonetics/) | Double Metaphone encoding | `>=1.0` |
-| [recordlinkage](https://recordlinkage.readthedocs.io/) | Sorted neighbourhood indexing, in chapter 2.5 | `>=0.16` |
-| matplotlib, altair, vl-convert-python | Charts | — |
+| Package | Role | Supported range | Last tested with |
+|:--|:--|:--|:--|
+| [Splink](https://moj-analytical-services.github.io/splink/) | Probabilistic linkage: settings, blocking, comparisons, EM estimation, clustering, evaluation | `>=4.0.17,<5` | 4.0.17 |
+| [DuckDB](https://duckdb.org/) | The SQL engine Splink executes against | `>=1.0` | 1.5.5 |
+| [pandas](https://pandas.pydata.org/) | Data preparation | `>=2.0` | 2.3.3 |
+| [phonetics](https://pypi.org/project/phonetics/) | Double Metaphone encoding | `>=1.0` | 1.0.5 |
+| [recordlinkage](https://recordlinkage.readthedocs.io/) | Sorted neighbourhood indexing, in chapter 2.5 | `>=0.16` | 0.16 |
+| matplotlib, altair, vl-convert-python | Charts | see `requirements.txt` | 3.11.1, 5.5.0, see lock file |
+
+Tested on Python 3.12.2. The complete list of exact versions is in `requirements-lock.txt`.
 
 ```{warning}
 Pin `splink>=4.0.17`. Version 4.0.0 declares only `sqlglot>=13.0.0`, and a clean
 install today picks up a `sqlglot` release that breaks EM training entirely with
-`ValueError: Expected sql condition to refer to one column but got []`. Testing
-across versions places the boundary precisely: splink 4.0.0 works with sqlglot
-25.9.0 and fails with 30.18.0; splink 4.0.17 works with both.
+`ValueError: Expected sql condition to refer to one column but got []`. In our
+tests splink 4.0.0 worked with sqlglot 25.9.0 and failed with 30.18.0, and splink
+4.0.17 worked with both. Messages like this one change between versions, so search
+for the current one if yours differs.
 ```
 
 ### Splink
@@ -47,8 +50,9 @@ CSV and Parquet directly. It is what makes it reasonable to work through this
 entire toolkit on a laptop.
 
 For larger work Splink also supports Spark, Athena, PostgreSQL and SQLite. The
-switch is one line — the `db_api` argument — and nothing else in the model
-definition changes.
+model definition stays the same and only the `db_api` argument changes. Your data
+preparation does not move by itself: cleaning written in pandas, and phonetic codes
+computed in Python, have to be rewritten or run beforehand.
 
 ### recordlinkage
 
@@ -100,9 +104,9 @@ surrounding work yourself than Splink requires.
 
 Also in R: `RecordLinkage`, and `reclin2` for a more pipeline-oriented approach.
 
-### PySpark functions (ONS)
+### PySpark functions
 
-The UK Office for National Statistics published seven reusable PySpark functions
+The UK Office for National Statistics (ONS) published seven reusable PySpark functions
 for linkage diagnostics, candidate-pair generation and m/u estimation, each
 documented with its parameters and outputs, in
 [*Developing standard tools for data linkage*](https://www.ons.gov.uk/methodology/methodologicalpublications/generalmethodology/onsworkingpaperseries/developingstandardtoolsfordatalinkagefebruary2021)

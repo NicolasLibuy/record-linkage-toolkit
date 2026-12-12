@@ -12,23 +12,26 @@ It is written for the people who would actually do the work — methodologists,
 subject-matter statisticians, and data processing and IT staff. It assumes no
 previous experience of probabilistic linkage and only working familiarity with
 Python. Every method it describes comes with code that runs, and a synthetic
-dataset to run it on.
+dataset to run it on. The code can be adapted by offices for use on their own
+data once governance, validation, security and scale requirements have been
+addressed.
 
 ---
 
 ## Background and purpose
 
-Between May and August 2026 the United Nations Statistics Division delivered a
-13-session training on deterministic and probabilistic record linkage under the
-[Data for Now](https://unstats.un.org/capacity-development/data-for-now) initiative, to 26
-participants from eight countries: Bhutan, the Dominican Republic, Jamaica,
-Kenya, Namibia, Rwanda, Somalia and the State of Palestine. It covered Python
-data management, anonymisation, deterministic linkage, the Fellegi–Sunter
-framework, blocking at scale, and a full implementation pipeline in Splink. Each
-country team carried a linkage project of its own through the course.
+This toolkit builds on a 13-session training programme on deterministic and
+probabilistic record linkage, delivered between May and August 2026 by the United
+Nations Statistics Division under the
+[Data for Now](https://unstats.un.org/capacity-development/data-for-now) initiative.
+The training was attended by 26 participants from eight countries: Bhutan, the
+Dominican Republic, Jamaica, Kenya, Namibia, Rwanda, Somalia and the State of
+Palestine. It covered Python data management, anonymisation, deterministic linkage,
+the Fellegi–Sunter framework, blocking at scale, and a full implementation pipeline
+in Splink. Each country team carried a linkage project of its own through the course.
 
 That produced a large body of tested material — lectures, notebooks, working
-code and national case studies — whose usefulness plainly did not stop at the 26
+code and national case studies — whose usefulness did not stop at the 26
 people in the room. This toolkit is that material rewritten as a public
 resource: not the course, but the guidance the course was built on, made
 standalone so that any office can work through it without having attended
@@ -36,10 +39,11 @@ anything.
 
 ## What this toolkit adds
 
-The *Data Linking Toolkit* published by UN Women, UNECA and UNSD in 2025 already
-surveys five linkage methodologies and pairs each with a case study and R-based
-guidance. This toolkit is deliberately narrower and deeper, and is meant to
-complement that resource rather than duplicate it. What it adds:
+This toolkit complements the
+[*Data Linking Toolkit*](https://africa.unwomen.org/en/digital-library/publications/2026/01/data-linking-toolkit),
+published by UN Women, UNECA and UNSD in 2025, which covers five linkage
+methodologies and pairs each with a case study and R-based guidance. This toolkit is
+deliberately narrower and deeper. What it adds:
 
 - **Depth on one family of methods rather than a survey of five.**
   Deterministic and probabilistic (Fellegi–Sunter) linkage are worked through in
@@ -55,11 +59,11 @@ complement that resource rather than duplicate it. What it adds:
 - **Learning without data access.** A synthetic dataset with a known answer
   ships with the toolkit, so the whole pipeline, including its error rates, can
   be run and evaluated before touching national data.
-- **Country practices drawn from implementation.** The country cases it
-  publishes are those where linkage is actually in production or in use for
-  official statistics, contributed by the offices that built them.
-- **Alignment with GSBPM v5.2**, so the guidance can be located inside the
-  process framework an office already uses.
+- **Country practices drawn from implementation.** The country cases it publishes
+  are those where linkage is actually in production or in use.
+- **Alignment with [GSBPM v5.2](https://unece.github.io/GSBPM-5.2/)**, so the guidance
+  can be located inside the process framework an office already uses. The mapping is in
+  [How to use this toolkit](content/00_front/how-to-use.md).
 
 In short: if the question is *which* kind of linkage suits a problem, start with
 the Data Linking Toolkit; if the decision is made and individual record linkage
@@ -79,7 +83,7 @@ By the end of this toolkit you should be able to:
 - build, train and evaluate a probabilistic model in Splink;
 - choose a threshold, cluster the results and produce a linked dataset;
 - measure and communicate the quality of that dataset, including its errors; and
-- document the whole thing so it can be reproduced.
+- document the whole process so it can be reproduced.
 
 Each step has a chapter of narrative and a notebook that performs it on the
 [bundled synthetic data](data/README.md), so you can run every result you read
@@ -95,7 +99,7 @@ about before applying any of it to your own records.
   and privacy-preserving linkage protocols are named where relevant but not
   developed here. Other kinds of linkage, such as aligning a census with its
   post-enumeration survey or linking people to service locations, are covered
-  by the companion *Data Linking Toolkit* (see below).
+  by the companion *Data Linking Toolkit* (see above).
 - **Not legal advice.** Whether you may link two registers, and under what
   authority, is a question for your own legal framework. The toolkit says what
   usually has to be in place; it cannot tell you whether it is.
@@ -104,10 +108,11 @@ about before applying any of it to your own records.
 
 ## How to approach this toolkit
 
-A few things worth knowing before you start.
+The following points may assist users in navigating the toolkit.
 
-**It is Python- and Splink-centric, and that is a choice.** The implementation
-chapters use [Splink](https://moj-analytical-services.github.io/splink/), an
+**The implementation examples use Python and Splink.** The methodological principles
+are software-independent and may be implemented using alternative tools. The
+implementation chapters use [Splink](https://moj-analytical-services.github.io/splink/), an
 open-source library that is free, runs at national scale, and is used in
 production by government agencies, including the UK's Office for National
 Statistics (see [Splink's list of users](https://moj-analytical-services.github.io/splink/#use-cases)). Committing to one tool is
@@ -132,14 +137,6 @@ contributions from offices beyond the original eight countries are welcome. See
 
 ---
 
-## Where the toolkit sits in the statistical process
-
-Record linkage sits principally in sub-process **5.1 Integrate data** of the
-[GSBPM v5.2](https://unece.github.io/GSBPM-5.2/), but a linkage project reaches
-from the specification of needs through to evaluation. The mapping from each
-section of this toolkit to the GSBPM phases it touches is in
-[How to use this toolkit](content/00_front/how-to-use.md).
-
 ## Citing and reusing
 
 Narrative and data are released under CC BY 4.0; code under the MIT licence. See
@@ -147,4 +144,4 @@ Narrative and data are released under CC BY 4.0; code under the MIT licence. See
 and [`CITATION.cff`](https://github.com/NicolasLibuy/record-linkage-toolkit/blob/main/CITATION.cff).
 
 Prepared by the United Nations Statistics Division under the Data for Now
-initiative, with Nicolas Libuy as lead drafter.
+initiative.

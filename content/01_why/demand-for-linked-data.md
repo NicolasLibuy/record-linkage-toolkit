@@ -39,7 +39,7 @@ time without re-contacting them.
 economically significant reason. A linked dataset built once can support many analyses that
 would each otherwise have required a survey.
 
-## Why this matters for the 2030 Agenda
+## Why this matters for the 2030 Agenda and beyond
 
 The commitment to leave no one behind is, statistically, a commitment to
 disaggregation. Indicators must be reported not only nationally but by sex, age,
@@ -64,64 +64,18 @@ It is also, in most offices, cheaper than the alternative. The marginal cost of
 answering a new question from linked administrative data is analytical time. The
 marginal cost of answering it from a new survey is a survey.
 
-## Three systems that already do this
+## Systems that already do this
 
-None of what follows is experimental. Offices and agencies have been running
-linked-data infrastructure for years, at national scale, in production.
+None of this is experimental. Offices and agencies have been running linked-data systems for
+years, at national scale. England links health, education and social care records for children.
+New Zealand maintains a research database that joins data from across government. Chile uses a
+linked register of households to decide who is eligible for social programmes.
+[Chapter 5.2](../05_practices/other-practices.md) describes these and other country examples.
 
-### ECHILD — England
-
-[ECHILD](https://www.echild.ac.uk/) (Education and Child Health Insights from
-Linked Data) links health, education and social care records for children in
-England.
-
-That combination makes it possible to study questions that had previously been
-split across institutional boundaries: how health conditions affect school
-attainment, how special educational needs relate to hospital contact, how
-children known to social care fare educationally. Access is through a secure
-environment, restricted to accredited researchers working on approved
-public-benefit projects, under the Five Safes framework.
-
-The point worth noticing is that no new data was collected. The records already
-existed in the health system and the education system. What ECHILD added was the
-link between them.
-
-### The Integrated Data Infrastructure — New Zealand
-
-Stats NZ's [Integrated Data Infrastructure](https://www.stats.govt.nz/integrated-data/)
-is a large research database that brings together administrative data from
-across government — education, health, benefits and social services, migration,
-justice — together with census and survey data, about people and households.
-
-The IDI is closer to a permanent piece of statistical infrastructure than to a
-project. It is maintained, updated and documented as an asset in its own right,
-and it supports many analyses rather than one. It has been used for work on child
-and youth wellbeing, on identifying need earlier, and on how contact with one
-public service predicts contact with another.
-
-### The Registro Social de Hogares — Chile
-
-Chile's [Registro Social de Hogares](https://www.registrosocial.gob.cl/),
-maintained by the Ministry of Social Development and Family, combines
-information reported by households with administrative records held by the
-State: income, household composition, education, health, disability and
-pensions.
-
-Its purpose is operational rather than analytical. It classifies households by
-socioeconomic circumstances and is used to determine eligibility for subsidies
-and social programmes. It is a useful case precisely because the stakes are
-concrete: a linkage error here is not a slightly wrong estimate, it is a
-household that does or does not receive a benefit.
-
-## What these three have in common
-
-They differ in purpose — research, statistical infrastructure, programme
-administration — but they share a structure. Each takes records that institutions
-generated for their own operational reasons and connects them at the level of the
-individual person or household. Each produces something none of its inputs
-contained. And each had to solve, first, the problem this toolkit is about:
-deciding which record in one system refers to the same person as a record in
-another.
+They differ in purpose, but they share a structure. Each takes records that institutions generated
+for their own operational reasons and connects them at the level of the individual person or
+household. And each had to solve, first, the problem this toolkit is about: deciding which record
+in one system refers to the same person as a record in another.
 
 Where a country has a reliable universal identifier, that problem is small. Where
 it does not, it is the whole job. The

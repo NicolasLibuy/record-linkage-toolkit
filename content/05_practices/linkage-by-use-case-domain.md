@@ -78,11 +78,12 @@ Name order varies by convention. Documents change. People without regular status
 avoid registration.
 
 **Failure modes.** Transliteration is the dominant one, and it defeats exact
-matching almost completely — this is where phonetic encoding and string
-similarity earn their place. Entry without a matching exit may mean the person
+matching almost completely. Phonetic encoding and string similarity can help, but test them on your own
+names: most phonetic codes were designed for one language, and this toolkit's data cannot show how they behave
+on transliterated names. Entry without a matching exit may mean the person
 stayed, or that the exit was recorded badly.
 
-**What an error costs.** Differential linkage error is nearly guaranteed here:
+**What an error costs.** Expect differential linkage error here:
 whichever nationalities transliterate least well are linked least well, and those
 are precisely the groups migration statistics are about. Measure linkage rate by
 nationality and by name origin, and publish it.

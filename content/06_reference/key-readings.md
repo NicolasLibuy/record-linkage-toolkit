@@ -66,8 +66,8 @@ Big Data & Society, 4(2).
 Open access, and the single most useful paper for someone about to publish from
 linked data. It covers the practical and institutional obstacles as well as the
 methodological ones, and is direct about **differential linkage error** — the
-finding this toolkit reproduces in chapter 2.8, where recall varies by a factor
-of two and a half with the length of a name.
+problem this toolkit measures in chapter 2.8, where recall varies by a factor of
+more than three with the length of a name.
 
 If you read one thing on this list beyond the Fellegi–Sunter paper, read this.
 

@@ -23,9 +23,8 @@ person. Undocumented decisions become archaeology.
 attracts the question "how do you know these are the same people?", and the
 answer has to exist in writing before it is asked.
 
-**It is a condition of most legal bases.** Statistical legislation and
-data-sharing agreements generally require that processing be documented and
-auditable. This is that documentation.
+**You may be required to.** Data-sharing agreements, and in some countries the law, ask for
+processing to be documented and open to audit. Check what applies to you.
 
 ## Two audiences, two documents
 
@@ -105,6 +104,19 @@ bias, because the links you drop are not a random subset), or **carry the
 uncertainty through** by weighting or by repeating the analysis at several
 thresholds. Say which one you did.
 
+If the statistic you need is the **overlap** between two registers, the number of links is not
+the answer. It misses some true matches and includes some wrong links. With an estimate of both
+errors, the link between them is:
+
+$$\text{estimated overlap} = \text{links} \times \frac{\text{precision}}{\text{recall}}$$
+
+In this toolkit's example that is 1,267 × 0.9961 / 0.2804, or about 4,500. The result is exact only
+because precision and recall were measured against the answer key. With estimates from a clerical
+sample it would carry their uncertainty, and with recall this low it would be very sensitive to it.
+How linkage error affects other statistics, such as differences between groups or regression
+results, is outside the scope of this toolkit. Harron and others (2015), in
+[Key readings](../06_reference/key-readings.md), is a good place to start.
+
 ### Section D — Sustainability
 
 - Who owns the pipeline, and who runs it next time.
@@ -121,43 +133,35 @@ published:
 
 > **Linkage quality assessment**
 >
-> The health-insurance register (30,000 records) was linked to the
-> social-security register (27,000 records) using a probabilistic
-> (Fellegi–Sunter) model implemented in Splink 4, at a match-probability
-> threshold of 0.90.
+> The health-insurance register (30,000 records) was linked to the social-security register
+> (27,000 records) using a probabilistic (Fellegi–Sunter) model implemented in Splink 4.0.17. Pairs
+> were compared if they agreed on given name and first surname, or on both surnames, either exactly
+> or phonetically. Pairs were linked at a match-probability threshold of 0.90, which is a match weight
+> of 3.2 bits.
 >
-> **Result.** 1,267 linked pairs, forming 1,267 two-record clusters and 54,466
-> single-record clusters. No cluster contained more than two records, consistent
-> with the expected one-to-one structure.
+> **Result.** 1,267 linked pairs, or 4.2% of the health-insurance records and 4.7% of the
+> social-security records. Links are one-to-one: no record was linked to more than one other.
 >
-> **Accuracy.** Because the data is synthetic, true match status is known.
-> Precision is 0.9961 and recall 0.2804 against all true matches. These are
-> exact, not estimated; on real data they would come from a clerical sample and
-> carry sampling error.
+> **Accuracy.** Because the data is synthetic, true match status is known. Precision is 0.996 (95%
+> interval 0.991–0.998) and recall 0.280 (0.268–0.294) against all 4,500 true matches. The threshold was
+> considered using the same labels, so these figures are in-sample. On real data they would come from a
+> clerical sample.
 >
-> **Reachability.** The four blocking rules admit only 41.8% of true matches as
-> candidate pairs. Recall against what blocking allowed is therefore 0.67, and
-> the shortfall attributable to blocking (2,618 matches) is about four times
-> that attributable to the model at this threshold (620 matches).
-> Blocking, not the model, is the binding constraint on this linkage.
+> **Reachability.** The blocking rules admit 41.8% of true matches as candidate pairs. Recall against
+> those is 0.67. Scoring far more pairs raised recall only to 0.295, so the main limit is the
+> identifying information available: 44% of true matches agree exactly on none of the three names.
 >
-> **Differential error.** Linkage rates vary substantially with the length of the
-> given name: 12% of true matches are found for names of six characters or fewer,
-> against 40% for names of sixteen or more. Records with a missing sex or
-> nationality field fare worse still: 7% of true matches are found where sex is
-> missing and 13% where nationality is missing, against about 28% where the
-> field is present. Any analysis comparing groups that differ in naming conventions or in
-> data completeness should treat part of the observed difference as an artefact
-> of linkage.
+> **Differential error.** At this threshold 12% of true matches are found for given names of six
+> characters or fewer, against 40% for names of sixteen or more. Most of the short names are truncated
+> versions of longer ones. Where the given name is missing 3% are found, where sex is missing 7%, and
+> where nationality is missing 13%. The linked data therefore under-represents people whose records are
+> incomplete or abbreviated, and understates the overlap for them most.
 >
-> **Sensitivity.** Between thresholds of 0.10 and 0.99, linked pairs range from
-> 1,574 to 1,189 and precision from 0.9371 to 1.0000. The reported figures use
-> 0.90.
+> **Sensitivity.** Between thresholds of 0.10 and 0.99, linked pairs range from 1,581 to 1,187 and
+> precision from 0.937 to 1.000.
 >
-> **Not measured.** No external reference total was available. No clerical review
-> was undertaken. The rate at which the linkage joins records belonging to
-> different people who share all identifying values cannot be distinguished from
-> zero at this sample size.
+> **Not measured.** No external reference total was available. No clerical review was undertaken.
+> Precision applies to files of this size and would be lower in larger registers.
 
 Note the last paragraph. A quality statement that says what it could not measure
 is more credible than one that reports only the convenient numbers, and it is
@@ -172,33 +176,31 @@ items; work through them honestly rather than aspirationally.
 |:--|:--|:--|
 | 1 | The code is version-controlled, and the exact version used is identified | |
 | 2 | The input extract is identified: source, query or file, extract date | |
-| 3 | Every random seed is fixed | ⚠️ |
+| 3 | Every random seed is fixed | |
 | 4 | The trained model is saved and versioned with the code | |
-| 5 | The environment is pinned: package versions recorded | ⚠️ |
+| 5 | The environment is pinned: package versions recorded | |
 | 6 | The threshold is recorded, with the reasoning | |
 | 7 | Outputs are dated and versioned; nothing is overwritten in place | |
 | 8 | The whole pipeline runs end to end from a clean checkout | |
 
-Two of those carry a warning mark, because this toolkit failed them and the
-failures are instructive.
+Two of them deserve a comment, because an earlier version of this toolkit got them wrong.
 
-### Item 3: a seed we cannot set
+### Item 3: a seed we thought we could not set
 
-`estimate_u_using_random_sampling()` draws a random sample and **is not fixed by
-any seed argument**. Two runs of identical code on identical data produce
-slightly different parameters, slightly different scores, and — where a threshold
-is chosen by optimising something — a different threshold.
+Estimating *u* draws a random sample. An earlier version of this toolkit stated that Splink offered no
+way to fix it, published slightly different figures from different runs, and did not re-run its
+notebooks automatically for that reason. The statement was wrong: `estimate_u_using_random_sampling()` accepts a
+`seed`, and did so already in Splink 4.0.0.
 
-Chapter 2.9 measures it: estimating one *u* parameter three times at a sample of
-10,000 pairs gave 0.000092, 0.000195 and 0.000222. At a million pairs the spread
-narrows about sevenfold but never closes.
+The mistake began as a working note that nobody checked against the function itself, and it was then repeated
+from chapter to chapter. Two lessons follow. **Check a claim about software against its documentation and the
+version you are using.** And **run the code
+automatically whenever something changes**, so that a difference between the text and the code is found
+by a machine and not by a reader. This toolkit now does both.
 
-This is a genuine, unfixable-by-us failure of item 3, and pretending otherwise
-would be exactly the kind of documentation this chapter is arguing against. The
-mitigation is item 4: **train once, save the model, and version it**. Every
-chapter after 2.6 that quotes precise figures loads the saved model rather than
-re-training; chapter 2.9 re-trains deliberately, to show what happens when you
-do not. The model file ships with the repository for that reason.
+Seeded runs agree to many decimal places but not to the last digit. Compare rounded figures. Save and
+version the trained model as well (item 4), so that a linkage can be audited or repeated without
+training again.
 
 ### Item 5: a pin we did not know we needed
 
@@ -209,12 +211,13 @@ programme — was found to fail EM training entirely with a recent release of
 4.0.0 declares only `sqlglot>=13.0.0`, so a clean install a year later picks up
 an incompatible version.
 
-Testing across versions established the boundary precisely: splink 4.0.0 works
-with sqlglot 25.9.0 and fails with 30.18.0; splink 4.0.17 works with both.
+Testing two versions of each showed that splink 4.0.0 works with sqlglot 25.9.0 and fails with
+30.18.0, while splink 4.0.17 works with both.
 
 That is what item 5 protects against, and it is why "it worked when we ran it" is
 not a reproducibility statement. Pin your dependencies, record the versions in
-the documentation, and test a clean install before you claim the pipeline runs.
+the documentation, and test a clean install before you claim the pipeline runs. This toolkit's exact
+versions are in `requirements-lock.txt`.
 
 ## What to publish, and where
 
@@ -225,7 +228,7 @@ the documentation, and test a clean install before you claim the pipeline runs.
 | Diagnostic charts | The quality statement | Reviewers |
 | Code and pinned environment | A repository | Anyone reproducing |
 | Trained model file | The repository | Anyone re-running or auditing |
-| Linked crosswalk | Restricted, under the relevant agreement | The analysts entitled to it |
+| Linked crosswalk | Restricted, under the relevant agreement. It is personal data | The analysts entitled to it |
 
 [Chapter 3.2](communicating-results.md) covers the charts and which of them belong
 in front of which audience.

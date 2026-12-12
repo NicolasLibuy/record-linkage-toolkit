@@ -1,6 +1,6 @@
 # 6.3 Related toolkits and projects
 
-Four resources that sit alongside this one. For each, what it covers, and how it
+Three resources that sit alongside this one. For each, what it covers, and how it
 relates to what you have just read — including where it does the job better.
 
 ## Data Linking Toolkit — UN Women, UNECA and UNSD (2025)
@@ -68,22 +68,6 @@ statistical office reasoning **in public** about how to standardise linkage
 across an organisation, including why each function exists and what it is meant
 to prevent.
 
-## Using Alternative Data to Assess Immediate Economic Impacts of Crises — World Bank
-
-[Repository](https://github.com/worldbank/alternative-data-for-crisis)
-
-Not about record linkage at all — it covers alternative data sources for crisis
-impact assessment.
-
-It appears here because it is the **format** this toolkit imitates: a Jupyter
-Book published through GitHub Pages, where executable notebooks are chapters
-alongside the narrative rather than attachments to it. That is what allows code
-to sit in the sub-section that explains it instead of in an annex.
-
-If you are building a technical resource for your own office and want a working
-model of the publication mechanics — repository layout, table of contents,
-continuous deployment — that repository is a good one to copy, as this one did.
-
 ## How this toolkit positions itself
 
 Stated plainly, since it is a fair question.
@@ -103,9 +87,9 @@ the steps that decide whether a pilot becomes a statistical output.
 ships with it, so the entire pipeline including its error rates can be run before
 touching national data.
 
-**Honest about its own failures.** The reproducibility checklist in
-[chapter 3.1](../03_quality/communicating-methods.md) marks two items as failed,
-because this toolkit fails them.
+**Open about its limits.** The text says where a figure depends on the synthetic data, and
+[chapter 3.1](../03_quality/communicating-methods.md) describes two reproducibility mistakes made in an
+earlier version and how they were corrected.
 
 Where another resource does something better, this one says so. That is what the
 page you are reading is for.

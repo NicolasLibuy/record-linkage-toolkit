@@ -1,9 +1,16 @@
 # 2.1 Defining the use case
 
 Linkage projects fail for two reasons. The second is technical. The first, and
-much more common, is that nobody wrote down precisely what was being linked to
-what, for whom, and to what standard — so the decisions that follow have nothing
-to be judged against.
+much more common, is that nobody wrote down precisely why the data needed to be
+linked, which policy question the linked data would answer, what was being linked
+to what, for whom, and to what standard. The decisions that follow then have
+nothing to be judged against.
+
+```{important}
+**Before you read the numbers in Section 2.** Every figure comes from one synthetic dataset, and it is
+a hard one: no date of birth, heavily damaged names, and errors that fall on whole records. What carries over to your data is the **method** of measuring each step, not the
+results. Expect your own figures, and sometimes your own conclusions, to differ.
+```
 
 This chapter is about producing that specification. It has no code, and it takes
 an afternoon. Skipping it costs weeks.
@@ -88,7 +95,12 @@ How many records on the right should match one record on the left?
   a population register linking to their several hospital admissions.
 - **many:many** — both sides event-based.
 
-This is worth stating in advance because it is one of the few checks you can
+The software does not enforce this for you. Choosing "link only" in Splink says
+that each file is free of duplicates; it does not stop one record from matching
+several. [Chapter 2.7](thresholds-and-clustering.md) shows how to enforce a 1:1
+link.
+
+Stating the cardinality in advance also gives you one of the few checks you can
 apply to your results without a ground truth. If you specified a 1:1 link and
 the output contains records that matched to eleven others, something is wrong,
 and you know it without needing to know the right answer.
@@ -143,7 +155,12 @@ The synthetic registers used throughout are specified like this.
 | **Error preference** | Balanced: this is a statistical estimate, not an entitlement decision, so precision and recall are weighted equally and both are reported |
 | **Output** | Linked pairs above a stated threshold, clustered into persons, with a quality statement |
 
-That specification is doing real work, and two entries in it are load-bearing.
+That specification is doing real work. The chapters that follow produce the linked dataset and
+measure its errors. A count of links is not yet an estimate of the overlap, because it misses some
+matches and includes some wrong ones; [chapter 3.1](../03_quality/communicating-methods.md) shows how
+the two are related.
+
+Two entries in the table matter most.
 
 **There is no date of birth.** Date of birth is normally one of the most useful
 identifying variables available: it is highly discriminating, reasonably stable,

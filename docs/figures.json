@@ -1,0 +1,18 @@
+{
+  "_about": "Headline figures. scripts/check_figures.py runs every notebook and checks that each 'output' appears in that notebook's results and each 'text' in the chapters that quote it.",
+  "figures": [
+    {"name": "hashed link: pairs", "notebook": "nb02", "output": "linked pairs: 1,080", "chapters": {"content/02_producing/anonymisation.md": "1,080"}},
+    {"name": "strict rule", "notebook": "nb03", "output": "1 strict         1,063 of 1,063", "chapters": {"content/02_producing/linkage-approaches.md": "| 1,063 | 1.0000 | 0.2362 |"}},
+    {"name": "stepwise rule", "notebook": "nb03", "output": "1176     1154", "chapters": {"content/02_producing/linkage-approaches.md": "| 1,176 | 0.9813 | 0.2564 |", "content/02_producing/implementing-in-splink.md": "| 0.9813 | 0.2564 |"}},
+    {"name": "by-hand model at 0 bits", "notebook": "nb04", "output": "1441            1204              237", "chapters": {"content/02_producing/linkage-approaches.md": "| 0 bits | 1,441 | 237 | 0.8355 | 0.2676 |"}},
+    {"name": "true matches agreeing on no name", "notebook": "nb04", "output": "1994", "chapters": {"content/02_producing/linkage-approaches.md": "1,994", "content/02_producing/blocking.md": "1,994"}},
+    {"name": "candidate pairs and ceiling", "notebook": "nb05", "output": "after : 8,855 candidate pairs, PC 0.4180", "chapters": {"content/02_producing/blocking.md": "8,855", "content/02_producing/end-to-end-example.md": "8,855", "content/03_quality/quality-metric-reference.md": "0.4180"}},
+    {"name": "links at 0.9", "notebook": "nb07", "output": "with the floor : 1,267 pairs accepted at 0.9, 1,262 correct", "chapters": {"content/02_producing/evaluation.md": "| 1,267 | 1,262 | 0.996 (0.991–0.998) | 0.280 (0.268–0.294) |", "content/03_quality/communicating-methods.md": "1,267 linked pairs"}},
+    {"name": "shipped model is current", "notebook": "nb07", "output": "same parameters as the shipped model: True", "chapters": {}},
+    {"name": "wider blocking", "notebook": "nb07", "output": "correct 1,329   recall 0.2953", "chapters": {"content/02_producing/implementing-in-splink.md": "| 2,683 | 1,334 | 1,329 | 0.295 |"}},
+    {"name": "one-to-one at 0.01", "notebook": "nb08", "output": "single best links   1820     1588", "chapters": {"content/02_producing/thresholds-and-clustering.md": "| 1,820 | 1,588 | 0.8725 | 0.3529 |"}},
+    {"name": "permissive threshold", "notebook": "nb09", "output": "1886     1590    296      0.843 (0.826-0.859)", "chapters": {"content/02_producing/evaluation.md": "| 1,886 | 1,590 | 0.843 (0.826–0.859) |"}},
+    {"name": "recall, no given name", "notebook": "nb09", "output": "0.034 (0.017-0.066)", "chapters": {"content/02_producing/evaluation.md": "**0.034** (0.017–0.066)"}},
+    {"name": "fresh training matches shipped model", "notebook": "nb10", "output": "linked pairs    : 1,267", "chapters": {"content/02_producing/end-to-end-example.md": "**1,267 linked pairs**"}}
+  ]
+}

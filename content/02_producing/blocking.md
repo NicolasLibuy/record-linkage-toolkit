@@ -41,12 +41,14 @@ $PC = \frac{\text{true matches among candidates}}{\text{all true matches}}$
 candidates:
 $PQ = \frac{\text{true matches among candidates}}{\text{candidate pairs}}$
 
-RR and PC pull directly against each other. PC is normally the binding
-constraint, because a loss here is permanent.
+RR and PC pull directly against each other. PC usually deserves more attention,
+because a loss here is permanent.
 
-All three can be computed from block sizes alone, without ever materialising the
-pair list — which matters, because on real data you cannot build the thing you
-are trying to avoid building.
+The number of candidate pairs, and so RR, can be computed from block sizes alone,
+without building the pair list. PC and PQ are different: they need to know which pairs
+are true matches. Here the answer key tells us. On your own data you would estimate PC
+from a set of confirmed matches, and remember that such a set is probably easier to link
+than the rest.
 
 ## Four kinds of rule, measured
 
@@ -57,10 +59,10 @@ matches:
 |:--|--:|--:|--:|
 | Sex | 383,064,445 | 0.5271 | 0.8678 |
 | Given name AND first surname | 1,291 | 1.0000 | 0.2540 |
-| First surname AND second surname | 3,546 | 1.0000 | 0.2764 |
-| Given-name initial AND both surnames | 1,338 | 1.0000 | 0.2607 |
+| First surname AND second surname | 3,528 | 1.0000 | 0.2751 |
+| Given-name initial AND first surname | 75,298 | 0.9999 | 0.3347 |
 | Both surnames, phonetically encoded | 7,998 | 1.0000 | 0.3836 |
-| **Union of the four rules above** | **8,207** | **1.0000** | **0.3944** |
+| **Union of three rules** (given name + first surname; both surnames; both surnames phonetic) | **8,194** | **1.0000** | **0.3942** |
 
 ### Simple blocking
 
@@ -92,19 +94,25 @@ the output would tell you.
 
 ### Relaxing a component
 
-Keeping the conjunction but weakening one part of it — the given-name *initial*
-instead of the whole name — buys completeness at almost no cost in reduction. It
-survives abbreviation, compound given names recorded differently, and any error
-after the first character.
+Keep the conjunction but weaken one part of it: the given-name *initial* instead of the
+whole name. This survives abbreviation, compound given names recorded differently, and
+any error after the first character. On these registers it raises pair completeness from
+0.2540 to 0.3347, at the price of 58 times as many candidate pairs.
+
+Be careful that a change really is a relaxation. "Given-name initial AND both surnames"
+looks like one, but it *adds* a condition to "both surnames", so it can only return a
+subset of the same pairs. In a union with that rule it contributes nothing.
 
 ### Phonetic blocking
 
 Names that sound alike are often spelled differently. A phonetic encoding maps
 `GONZALEZ` and `GONZALES` to the same code, `MUNOZ` and `MUNIOZ` to the same
 code, so blocking on the code catches pairs that blocking on the raw value
-misses. Double Metaphone is the usual choice for Latin-script names.
+misses. Double Metaphone is a common choice for Latin-script names. Its rules were
+written with English pronunciation in mind, so check that it behaves sensibly on your
+own names.
 
-On these registers it is the single best rule tried: PC 0.3836 against 0.2764 for
+On these registers it is a good rule: PC 0.3836 against 0.2751 for
 the same fields compared exactly, at rather more candidate pairs. Larger blocks
 in exchange for recall — the trade in its usual form.
 
@@ -115,7 +123,7 @@ record with a mistyped given name is lost by any rule using the given name.
 
 So run several rules and take the **union**. A pair survives if *any* rule keeps
 it, so it is lost only if it fails all of them at once — far less likely than
-failing one. The union above reaches PC 0.3944, higher than any of its components,
+failing one. The union above reaches PC 0.3942, higher than any of its components,
 with the reduction ratio still effectively 1.
 
 This is why production pipelines specify several blocking rules rather than one,
@@ -127,10 +135,10 @@ automatically.
 This is the number to take away from the chapter.
 
 Pair completeness is not a diagnostic. It is a **hard ceiling on the recall of
-everything downstream**. On the bundled data, with the four-rule union:
+everything downstream**. On the bundled data, with the three-rule union:
 
-> Of 4,500 true matches, 1,775 can still be found by a model.
-> **2,725 are already lost, whatever the model does.**
+> Of 4,500 true matches, 1,774 can still be found by a model.
+> **2,726 are already lost, whatever the model does.**
 > Maximum achievable recall from here: **39.4%**.
 
 Two consequences follow.
@@ -143,8 +151,9 @@ true matches mixes the two sources of loss. Stating the ceiling is what lets the
 reader separate them, and leaving it out is one of the commonest ways a linkage
 quality statement misleads.
 
-**If the ceiling is too low, the answer is not a better model.** It is another
-blocking rule that catches the kind of record the current set loses.
+**If the ceiling is too low, a better model cannot lift it.** Try another blocking rule
+that catches the kind of record the current set loses. Then check that the extra matches
+are ones a model could recognise, as shown below.
 
 Note what was *not* done in choosing that union: it is not the rule with the
 highest pair completeness. That was blocking on sex, at PC 0.8678 and 383 million
@@ -153,16 +162,36 @@ rule subject to a candidate count you can afford.**
 
 ### Raising it
 
-The procedure is mechanical once you see it. All four rules in the union demand
-exact agreement on at least one full name field, so they share a failure mode:
-records where the given name *and* a surname are both corrupted. Two more rules
-built to fail differently — phonetic codes on the given name and first surname,
-and the given-name initial with phonetic surnames — raise the ceiling from
-**39.4% to 41.8%** at 1.1 times the candidate pairs.
+Look for the failure the current rules share. A record whose second surname is missing
+or wrong can only be caught by the first rule, and that one needs the given name and
+first surname to be spelled identically. So add a rule that fails differently: phonetic
+codes on the given name and the first surname. It raises the ceiling from **39.4% to
+41.8%** at 1.1 times the candidate pairs (8,855).
 
-Identify the failure mode the current rules share, add a rule that does not share
-it, measure again. Keep going until the ceiling is acceptable or the candidate
-count stops being affordable. Those are the only two constraints.
+These four rules are the set used in the rest of Section 2.
+
+### When to stop
+
+It would be easy to conclude that more blocking is the way to more recall. Look first at
+what the remaining lost matches have in common:
+
+| Name fields that agree exactly | True matches | Kept by blocking | Lost |
+|:--|--:|--:|--:|
+| 0 | 1,994 | 177 | 1,817 |
+| 1 | 1,164 | 397 | 767 |
+| 2 | 259 | 224 | 35 |
+| 3 | 1,083 | 1,083 | 0 |
+
+Most of them agree on no name at all. No selective rule on names will bring those back,
+and a model would have almost nothing to score them on.
+[Notebook 2.6.2](nb07-comparisons-and-training.ipynb) tests this directly: it adds every
+pair that agrees on any one name, about 2.4 million pairs, and recall at the 0.9 threshold
+rises only from 0.280 to 0.295.
+
+So stop adding rules when the ceiling is acceptable, when the candidate count is no
+longer affordable, **or when the matches you are adding are ones the model could not
+recognise anyway**. In that last case the limit is the identifying information, and the
+remedy is a better identifier, such as a date of birth.
 
 ## Sorted neighbourhood
 
@@ -174,8 +203,9 @@ still be inside the window.
 
 On these registers, sorting on the first surname with a window of five reaches
 **PC 0.4562** — higher than the union of equality rules — but generates
-**1,299,696** candidate pairs instead of 8,207, roughly 160 times as many. It
-buys recall with compute at a poor exchange rate here.
+**1,299,696** candidate pairs instead of 8,194, roughly 160 times as many. It
+buys pair completeness with compute. That many pairs is still easy to score at this size,
+but the number grows with the files.
 
 That does not make it a bad method, and the two are not mutually exclusive:
 sorted neighbourhood can be one more rule inside a union. Its characteristic

@@ -6,9 +6,13 @@ threshold, grouping pairs into entities, and exporting the result.
 
 The accompanying notebook is
 [Thresholds and clustering](nb08-thresholds-and-clustering.ipynb). It loads the
-model saved in [chapter 2.6](implementing-in-splink.md) rather than re-training —
-which is both faster and, given that *u* estimation is unseeded, the only way to
-get reproducible numbers.
+model saved in [chapter 2.6](implementing-in-splink.md) rather than re-training, which is
+faster and keeps every chapter on the same model.
+
+Throughout this chapter, "match probability" means the probability produced by the fitted
+model. It is useful for ranking pairs and for applying a consistent threshold, but it should
+not be assumed to be calibrated: a score of 0.90 does not by itself mean that 90% of such
+pairs are true matches. [Notebook 2.4.2](nb04-fellegi-sunter-by-hand.ipynb) explains why.
 
 ## Read the distribution before choosing anything
 
@@ -17,28 +21,29 @@ genuine matches:
 
 | Match probability | Pairs | True matches | Share correct |
 |:--|--:|--:|--:|
-| < 0.001 | 6,612 | 214 | 0.032 |
-| 0.001 – 0.01 | 393 | 85 | 0.216 |
-| 0.01 – 0.1 | 289 | 108 | 0.374 |
-| 0.1 – 0.5 | 180 | 103 | 0.572 |
+| < 0.001 | 6,581 | 213 | 0.032 |
+| 0.001 – 0.01 | 388 | 78 | 0.201 |
+| 0.01 – 0.1 | 305 | 109 | 0.357 |
+| 0.1 – 0.5 | 187 | 109 | 0.583 |
 | 0.5 – 0.9 | 127 | 110 | 0.866 |
-| 0.9 – 0.99 | 78 | 73 | 0.936 |
-| > 0.99 | 1,189 | 1,189 | 1.000 |
+| 0.9 – 0.99 | 80 | 75 | 0.938 |
+| > 0.99 | 1,187 | 1,187 | 1.000 |
 
-The distribution is strongly **bimodal**: 6,612 pairs the model is confident are
-not matches, 1,189 it is certain are, and about a thousand in between. That is
-what a working model looks like.
+The distribution is strongly **bimodal**: 6,581 pairs with very low scores, 1,187 to which the
+model assigns very high estimated probabilities, and about a thousand in between. That is what
+you want to see. It covers only the pairs that passed blocking, so the true matches lost before
+this point appear nowhere in it.
 
-A distribution that is *not* bimodal — a smooth spread across the range — is
-telling you the model cannot separate the two populations, and no threshold will
-rescue it. Look at this before you look at anything else.
+A distribution that is *not* bimodal, with a smooth spread across the range, is telling you that
+the model cannot separate the two populations, and no threshold will rescue it. Look at this
+before you look at anything else.
 
-One line in that table deserves attention: the lowest band contains **214 genuine
-matches**. Those are pairs the model scored below one chance in a thousand and
-that are, nonetheless, the same person. No usable threshold recovers them, because the
-identifying fields genuinely disagree. They are part of the irreducible error,
-and they are why a linkage quality statement should describe what it cannot find
-as well as what it can.
+One line in that table deserves attention: the lowest band contains **213 genuine matches**. The
+model scored them below one in a thousand, and they are nonetheless the same person. In that
+band about 3% of pairs are true matches, far more than the scores suggest, which is a direct
+sign that the scores are not calibrated. No usable threshold recovers these pairs, because their
+identifying fields disagree. That is why a linkage quality statement should describe what it
+cannot find as well as what it can.
 
 ## Threshold sensitivity
 
@@ -46,15 +51,21 @@ Sweeping the threshold shows what each setting costs:
 
 | Threshold | Pairs accepted | True | False | Precision | Recall |
 |:--|--:|--:|--:|--:|--:|
-| 0.10 | 1,574 | 1,475 | 99 | 0.9371 | 0.3278 |
-| 0.30 | 1,455 | 1,411 | 44 | 0.9698 | 0.3136 |
+| 0.10 | 1,581 | 1,481 | 100 | 0.9367 | 0.3291 |
+| 0.30 | 1,459 | 1,412 | 47 | 0.9678 | 0.3138 |
 | 0.50 | 1,394 | 1,372 | 22 | 0.9842 | 0.3049 |
 | 0.90 | 1,267 | 1,262 | 5 | 0.9961 | 0.2804 |
 | 0.95 | 1,236 | 1,236 | 0 | 1.0000 | 0.2747 |
-| 0.99 | 1,189 | 1,189 | 0 | 1.0000 | 0.2642 |
+| 0.99 | 1,187 | 1,187 | 0 | 1.0000 | 0.2638 |
 
-Across the whole range the choice buys 286 extra true matches at the cost of 99
-false ones — the entire decision, in two numbers.
+Across the whole range the choice buys 294 extra true matches at the cost of 100
+false ones. That is the entire decision, in two numbers.
+
+At 0.9 the 95% intervals are 0.991 to 0.998 for precision and 0.268 to 0.294 for recall. Where
+the table shows 1.0000, read "no errors seen", not "no errors". Two more cautions apply. These
+figures are in-sample, because the same labels were used to look at the thresholds and to
+measure the error. And they belong to files of this size:
+[chapter 2.8](evaluation.md) shows that precision at a fixed threshold falls as files grow.
 
 **Which row you want is not a statistical question.** It is the decision recorded
 in [chapter 2.1](defining-the-use-case.md):
@@ -77,10 +88,10 @@ The threshold's whole effect is on the pairs near it, so look at them. From the
 
 | Left | Right | Probability | True match? |
 |:--|:--|--:|:--|
-| `LUIS LEONCIO` / `PULGAR` / `ORTEGA` | `LUIS LEUNCIU` / `PULGAR` / `ROTEG` | 0.304 | yes |
-| `VIVIANADEL CARMEN` / `RAMIREZ` | `VIVIANA DEL CARMEN` / `RAMIREZ` | 0.317 | yes |
-| `ALBERTINA DE LAS NIE` / `CISTERNAS` | *(missing)* / `CISTERNES` | 0.331 | yes |
-| `MAXIMILIANO ALEJANDR` / `VALENZUELA` | *(missing)* / `VALENZUELA` | 0.332 | **no** |
+| `LUIS LEONCIO` / `PULGAR` / `ORTEGA` | `LUIS LEUNCIU` / `PULGAR` / `ROTEG` | 0.300 | yes |
+| `VIVIANADEL CARMEN` / `RAMIREZ` | `VIVIANA DEL CARMEN` / `RAMIREZ` | 0.335 | yes |
+| `ALBERTINA DE LAS NIE` / `CISTERNAS` | *(missing)* / `CISTERNES` | 0.338 | yes |
+| `MAXIMILIANO ALEJANDR` / `VALENZUELA` | *(missing)* / `VALENZUELA` | 0.330 | **no** |
 
 Two things stand out.
 
@@ -89,7 +100,7 @@ name, a handful of wrong vowels — ordinary administrative data damage. Notice
 that cleaning could not fix the missing space: our standardisation collapses
 extra whitespace but cannot insert any.
 
-And of the 188 pairs in that band, **149 are genuine matches**. The model is not
+And of the 192 pairs in that band, **150 are genuine matches**. The model is not
 confused about a random selection of pairs; it is unsure about pairs a careful
 human would mostly accept. That is a strong argument for routing this band to
 clerical review rather than letting a threshold decide it silently.
@@ -103,10 +114,10 @@ and sex disagreed" — something a human can actually judge.
 
 A threshold gives you accepted **pairs**. Most uses need **people**.
 
-That is not merely a matter of collecting pairs, because pairwise decisions can
-be inconsistent: if A links to B and B links to C but A does not link to C, are
-those one person or two? Clustering resolves it by building a graph of accepted
-pairs and taking connected components, so A, B and C become one cluster.
+That is not merely a matter of collecting pairs, because pairwise decisions can be
+inconsistent: if A links to B and B links to C, but A does not link to C, are those records one
+person or more than one? Connected-components clustering resolves this by treating all records
+joined by accepted links as one cluster.
 
 ```python
 clusters = linker.clustering.cluster_pairwise_predictions_at_threshold(
@@ -124,21 +135,58 @@ one whose match was missed. That is expected here, where the registers overlap i
 4,500 people out of 57,000 records, but it does mean **a count of clusters is not
 a count of matched people.**
 
-**Clusters larger than two should not exist in a 1:1 link.** There were none,
-which is a genuine quality signal — and one obtainable *without any ground
-truth*, which makes it valuable on real data. Where oversized clusters do appear,
-raise the threshold, add a field that separates the people involved, or route
-those clusters to clerical review.
+**Clusters larger than two should not occur**, because each source holds at most one record per
+person. At 0.9 there are none. The check is useful and needs no ground truth, but it does not
+prove that the links are right: two wrong records can be paired one-to-one without producing an
+oversized cluster. Loosen the threshold and the check starts to fail:
+
+| Threshold | Clusters larger than two | Largest cluster |
+|--:|--:|--:|
+| 0.90 | 0 | 2 |
+| 0.50 | 5 | 3 |
+| 0.10 | 24 | 4 |
+| 0.01 | 60 | 6 |
+
+### Enforcing a one-to-one link
+
+Connected components do not enforce a one-to-one relationship. A single wrong "bridge" link can
+pull several records from the same source into one cluster. That is acceptable when groups make
+sense, as in deduplication or when linking several sources. It is not when
+[chapter 2.1](defining-the-use-case.md) says that each record has at most one partner. In that
+case, resolve competing links explicitly. Splink accepts a link only if each record is the other's
+best match with:
+
+```python
+clusters = linker.clustering.cluster_using_single_best_links(
+    df_predict,
+    duplicate_free_datasets=["fonasa", "suseso"],
+    threshold_match_probability=0.9,
+)
+```
+
+| Threshold | Method | Pairs | Correct | Precision | Recall |
+|--:|:--|--:|--:|--:|--:|
+| 0.90 | Connected components | 1,267 | 1,262 | 0.9961 | 0.2804 |
+| 0.90 | Single best links | 1,267 | 1,262 | 0.9961 | 0.2804 |
+| 0.01 | Connected components | 1,891 | 1,590 | 0.8408 | 0.3533 |
+| 0.01 | Single best links | 1,820 | 1,588 | 0.8725 | 0.3529 |
+
+At 0.9 there is nothing to resolve. At a loose threshold, one-to-one resolution removes about a
+quarter of the wrong pairs and loses almost no correct ones.
+
+Other options are a maximum-weight assignment over all pairs, a stricter threshold, another
+identifying field, or clerical review of the competing links. Whichever you choose, follow the
+cardinality you specified in chapter 2.1 and document it as part of the method.
 
 ## The deliverable
 
 The linked output is a crosswalk: one row per accepted link, carrying the record
 identifier from each side and the score that produced it.
 
-Note what it does **not** contain — no names, no other identifying fields. Each
-institution joins it back to its own records using the internal key from
-[chapter 2.3](anonymisation.md). That is the separation principle carried through
-to the deliverable.
+It holds no names, and each institution can join it back to its own records. **It is still
+personal data.** Every row says that a particular person appears in the other register, which may
+itself be sensitive. Give it the same protection, access rules and retention period as the
+registers it connects.
 
 **Keep the `match_probability` column.** It lets a downstream analyst apply a
 stricter threshold without re-running the linkage, and it is what an
@@ -154,6 +202,7 @@ quality statement that Section 3 develops.
 - the score distribution, at least as bands;
 - pairs accepted, and error rates at that threshold with how they were estimated;
 - the cluster size distribution, and the count of clusters larger than expected;
+- how competing links were resolved, if the link is one-to-one;
 - the sensitivity of your headline number to the threshold — if the conclusion
   changes across a plausible range, that belongs in the publication.
 

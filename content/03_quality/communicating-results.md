@@ -23,16 +23,19 @@ to a technical reviewer what the model does.
   trained and is at a default. Splink warns about this during training; the chart
   is where you notice you ignored the warning.
 - *Non-monotonic levels* — a looser similarity level worth more than a stricter
-  one. A genuine red flag, usually meaning too few pairs reached that level for a
-  stable estimate.
+  one. A warning sign, usually meaning too few pairs reached that level for a
+  stable estimate. This toolkit's model has one: for the given name, a phonetic match is
+  worth more than a Jaro-Winkler similarity above 0.88. Both are strongly positive, so the
+  effect is small, but say so when it happens.
+- *An enormous negative weight.* The model is treating a disagreement as impossible. Before it
+  was repaired, this model gave a disagreement on nationality about −61 bits (chapter 2.6).
 - *One field dominating.* Check it is not a near-duplicate of another field, which
   would double-count the same evidence — the independence problem from chapter
   2.4.
 
-**When it misleads.** The weights are conditioned on the candidate set. A tall bar
-means "strong evidence among the pairs blocking let through", **not** "this field
-is accurate in our register". Chapter 2.6 shows how far apart those two can be:
-EM estimated an exact-match *m* of 0.92 where the measured value was 0.32.
+**When it misleads.** The *m* values were estimated on pairs that already agree on other fields. A
+tall bar means "strong evidence in this model", **not** "this field is accurate in our register". Chapter 2.6
+shows how far apart those two can be: EM estimated an exact-match *m* of 0.92 where the measured value was 0.32.
 
 ### m and u separately
 
@@ -45,8 +48,8 @@ looks wrong.
 The *u* panel should reflect your data's frequency structure: common values agree
 often by chance, rare ones almost never. The *m* panel should reflect your data
 quality. A *u* that contradicts what you know about cardinality means the sampling
-went wrong; an *m* near 1.0 at every level means EM converged to something
-degenerate, or the training rule was so strict that everything inside it agreed.
+went wrong. An *m* near 1.0 for exact agreement means that almost every pair in the training set agreed on
+that field. That is the case here, because the training rules select pairs whose other fields agree.
 
 ### The score distribution
 
@@ -78,26 +81,25 @@ This is the chart that makes a linkage explainable. "The model gave 0.62" is not
 an explanation. "The surnames agreed strongly, the given name only loosely, and
 sex disagreed" is.
 
-```{note}
-`waterfall_chart()` requires `retain_intermediate_calculation_columns=True` in
-the settings, or it fails with a `ValueError` about missing columns.
-```
-
 ## The two charts for everyone else
 
-### 1. How much did we link, and did it vary?
+### 1. Did the linkage work equally well for everyone?
 
-A bar chart of linkage rate by some characteristic, with the overall rate as a
-reference line.
+A bar chart by some characteristic, with the overall rate as a reference line.
 
-On this toolkit's data the honest version is uncomfortable: at a threshold of
-0.90, 12% of true matches are found for given names of six characters or fewer,
-against 40% for names of sixteen or more, around an overall rate of 28%. (At the
-more permissive threshold used in chapter 2.8 the rates are higher — 19% and 47%
-— but the gradient is the same.)
+Which rate depends on what you know. **Recall**, the share of true matches found, needs an answer key or a
+clerical estimate. On your own data you will usually plot the **linkage rate**, the share of records that
+were linked, and you should label it as such. The two are not the same:
+[chapter 2.8](../02_producing/evaluation.md) sets them side by side.
+
+On this toolkit's data recall is uneven. At a threshold of 0.90, 12% of true matches are found for given
+names of six characters or fewer and 40% for names of sixteen or more, around an overall rate of 28%. Where
+no given name was recorded, 3% are found. Give that last group its own bar: leaving it out hides the people
+the linkage serves worst. And if you know what is behind a pattern, say it. Here the short names are mostly
+truncated versions of longer ones.
 
 That chart is a claim about **fitness for purpose**, and it is the one an informed
-reader wants. If your analysis compares groups whose linkage rates differ that
+reader wants. If your analysis compares groups whose results differ that
 much, part of the difference between them is an artefact of the linkage, and the
 publication has to say so.
 
@@ -111,8 +113,9 @@ A distribution of confidence among the *accepted* links — not the raw score
 distribution, which includes everything you rejected.
 
 It lets a reader judge how much of the result rests on marginal decisions. On
-this data, 1,189 of 1,267 published links sit above 0.99 and only 31 are between
-0.90 and 0.95. That is worth a reader knowing, and it costs one chart.
+this data, 1,187 of 1,267 published links score above 0.99 and only 31 are between
+0.90 and 0.95. That is worth a reader knowing, and it costs one chart. Label the axis as a model
+estimate: a score of 0.99 is not a verified 99% chance.
 
 ## Design notes
 
@@ -141,8 +144,14 @@ Splink exports self-contained HTML dashboards. The **comparison viewer** shows
 the score distribution, lets a reviewer filter to any region of it, and displays
 the field-by-field comparison for individual pairs.
 
-These are working tools, not publication outputs. Send them to a reviewer, not to
-a bulletin. They are the fastest way for someone who did not build the model to
+```{warning}
+A dashboard is a single HTML file with the **names and other values of the records embedded in it**. On
+real data it is a file of personal data. Do not email it or put it on a shared drive. Reviewers should open
+it inside the secure environment where the registers are kept, and it should be deleted when the review is
+finished.
+```
+
+These are working tools, not publication outputs. They are the fastest way for someone who did not build the model to
 develop a feel for what it does — and the fastest way to spot a systematic error,
 because patterns in the borderline region become obvious when you can page
 through them.
@@ -162,13 +171,9 @@ Six artefacts. Anything less and someone will have to guess.
 
 Two of those are easy to omit and expensive to omit.
 
-**The trained model is part of the deliverable.** Without it the linkage cannot be
-re-run or audited — and because *u* estimation is unseeded, it cannot even be
-reproduced from the same code on the same data.
+**The trained model is part of the deliverable.** Without it the linkage cannot easily be audited, or
+applied to new data in the same way. Record the seed and the library versions with it.
 
-**The crosswalk carries no identifying fields.** It maps a record identifier on
-one side to a record identifier on the other, plus a score. Each institution
-joins it back to its own records using the internal key from
-[chapter 2.3](../02_producing/anonymisation.md). That is the separation principle
-carried through to the output, and it is what lets the crosswalk move between
-institutions when the source data cannot.
+**The crosswalk is personal data, even without names.** It maps record identifiers from one register to the
+other, so it reveals who appears in both. Control access to it as you would for the registers themselves, and
+move it between institutions only under an agreement that covers it.

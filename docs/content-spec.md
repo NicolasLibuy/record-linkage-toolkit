@@ -32,6 +32,7 @@ No code. This section is the case for doing linkage at all; method detail belong
 | `demand-for-linked-data.md` | ✅ | Demand for integrated data; SDG monitoring and disaggregation; the Data for Now rationale; what linkage makes possible that one source cannot | Lecture 1; Concept Note |
 | `limits-of-single-source.md` | ✅ | Coverage, timeliness and cost limits of survey-only production; ad-hoc linkage vs. permanent linkage systems; population registers; established national examples | Lecture 1 |
 | `linkage-as-a-solution.md` | ✅ | Deterministic vs. probabilistic at a glance and when each applies; what linkage cannot fix; privacy, confidentiality, consent and public acceptability as design constraints | Lecture 1 |
+| `readiness-check.md` | ✅ | A short checklist before starting; split from 1.3 at UNSD's request | Lecture 1 |
 
 ## Section 2 — Producing linked data
 
@@ -42,7 +43,7 @@ outline; a notebook accompanies every page that has code.
 |:--|:--|:--|:--|:--|:--|
 | 2.1 | `defining-the-use-case.md` | — | ✅ | Turning a policy question into a linkage specification: statistical objective, unit of analysis, link type, what counts as a match, what the output must support | Lecture 1; country project template §1–3 |
 | 2.2 | `data-readiness.md` | `nb01-inspect-and-prepare` | ✅ | Source-system review; identifiers available; completeness and cardinality profiling; the three Splink prerequisites; cleaning and standardising names, sex and nationality; the standardisation trade-off | Lectures 2–3, 8; Tutorial 1 |
-| 2.3 | `anonymisation.md` | `nb02-pseudonymisation` | ✅ | Anonymisation vs. pseudonymisation; threat model; peppered SHA-256 keys; the separation principle; what hashing does not protect against | Lecture 4; Tutorial 2 |
+| 2.3 | `anonymisation.md` | `nb02-pseudonymisation` | ✅ | Anonymisation vs. pseudonymisation; threat model; keyed hashing (HMAC); the separation principle; what hashing does not protect against | Lecture 4; Tutorial 2 |
 | 2.4 | `linkage-approaches.md` | `nb03-deterministic-rules`, `nb04-fellegi-sunter-by-hand` | ✅ | Deterministic rules (strict, N-1, stepwise, match-key), non-disagreement clauses, false vs. missed matches; then Fellegi–Sunter from first principles: m and u probabilities, likelihood ratios, match weights, the independence assumption | Lectures 5–6; Tutorials 3–4 |
 | 2.5 | `blocking.md` | `nb05-blocking-strategies` | ✅ | Why all-pairs comparison is impossible; simple, conjunctive, disjunctive and phonetic rules; reduction ratio, pair completeness, pairs quality; sorted neighbourhood; the recall ceiling a rule set imposes | Lecture 7; Tutorial 5 |
 | 2.6 | `implementing-in-splink.md` | `nb06-splink-settings-and-blocking`, `nb07-comparisons-and-training` | ✅ | Settings and link types; `block_on()`; the comparison library; phonetic encoding and term-frequency adjustments; estimating λ, u and m by EM; training rules; saving the model | Lectures 8–10; Tutorials 6–8 |
@@ -72,16 +73,16 @@ A living section, open to offices beyond the original cohort.
 | Page | Status | Scope |
 |:--|:--|:--|
 | `linkage-by-use-case-domain.md` | ✅ | Organised by domain: civil registration and vital statistics, health, migration, social protection, business and population registers, with the identifiers and failure modes typical of each |
-| `country-case-examples.md` | ✅ | The living list, plus the publication criterion and a submission outline. Only linkage **in production or in use for official statistics** is published; a proposal is not yet a practice. Launches without cohort cases: as of September 2026 none of the country projects had reached production. Populated case by case in agreement with UNSD |
-| `other-practices.md` | ✅ | Externally documented national cases, each verified against the primary document: UK (ONS/UKSA), Uruguay (INE, Censo Combinado 2023), Colombia (DANE REBP; DANE/JEP/CEV/HRDAG deduplication), Chile (Registro Social de Hogares, as a contrasting deterministic case). Statistics Norway's business register remains a named placeholder pending a reference from UNSD |
+| `country-case-examples.md` | ✅ | 5.3, how to submit a case: the criterion and a submission outline. Only linkage in production or in use is published. UNSD is preparing the form |
+| `other-practices.md` | ✅ | Externally documented national cases, each verified against the primary document: UK (ONS/UKSA), Uruguay (INE, Censo Combinado 2023), Colombia (DANE REBP; DANE/JEP/CEV/HRDAG deduplication), Chile (Registro Social de Hogares, as a contrasting deterministic case), England (ECHILD) and New Zealand (IDI), and Australia (ABS Person Linkage Spine, included with the agreement of ABS) |
 
 ## Section 6 — Reference materials
 
 | Page | Status | Scope |
 |:--|:--|:--|
 | `software.md` | ✅ | By platform. Python: Splink, recordlinkage, DuckDB, phonetics. PySpark: the ONS diagnostic and EM functions. Other: RELAIS, fastLink |
-| `key-readings.md` | ✅ | Fellegi & Sunter (1969); Linacre et al. (2022); Harron et al. (2016); Herzog, Scheuren & Winkler; the ONS working paper. Backed by `docs/bibliography.bib` |
-| `related-toolkits.md` | ✅ | SAE4SDG; ONS *Developing standard tools for data linkage* (2021); UN Women/UNECA/UNSD *Data Linking Toolkit* (2025); the World Bank alternative-data book |
+| `key-readings.md` | ✅ | Fellegi & Sunter (1969); Linacre et al. (2022); Harron et al. (2015, 2017); Herzog, Scheuren & Winkler; the ONS working paper. Backed by `docs/bibliography.bib` |
+| `related-toolkits.md` | ✅ | SAE4SDG; ONS *Developing standard tools for data linkage* (2021); UN Women/UNECA/UNSD *Data Linking Toolkit* (2025) |
 | `open-source-courses.md` | ✅ | Splink's own tutorial and topic guides; Robin Linacre's probabilistic linkage training; UN SIAP e-learning; Python foundations |
 
 ## Section 7 — FAQ
@@ -90,11 +91,11 @@ A living section, open to offices beyond the original cohort.
 |:--|:--|:--|
 | `faq.md` | ✅ | A running list, grouped: legal and privacy; data preparation; deterministic vs. probabilistic; Splink specifics and error messages; quality and thresholds; scale and infrastructure |
 
-Seeded with API behaviour verified against `splink==4.0.0`:
+API behaviour checked against `splink==4.0.17`:
 
 - `waterfall_chart()` fails unless `retain_intermediate_calculation_columns=True` is set on `SettingsCreator`.
 - `accuracy_analysis_from_labels_column(output_type="table")` returns `truth_threshold` in **match-weight** units, not probability; passing it straight to `threshold_match_probability` is silently wrong.
-- `estimate_u_using_random_sampling()` is not fixed by `random_state`, so the chosen threshold moves between runs.
+- `estimate_u_using_random_sampling()` accepts `seed`. An earlier note here said the opposite; it was wrong, for 4.0.0 as well as 4.0.17.
 - `count_comparisons_from_blocking_rule` is a top-level function in `splink.blocking_analysis`, not a `linker` method.
 
 ## Conventions
@@ -102,12 +103,14 @@ Seeded with API behaviour verified against `splink==4.0.0`:
 - **Narrative, not slides.** Pages are written afresh. Nothing carries over course framing: no milestones, no deadlines, no cohort references, no transcribed slides.
 - **Code where the step is explained**, not in an annex.
 - **One running example.** Every notebook uses the bundled synthetic registers, presented as one illustrative case rather than the only frame of reference.
-- **Notebooks are committed pre-executed** and `execute_notebooks` is `off`, because Splink's u estimation is not seeded and CI execution would silently change published figures.
+- **Notebooks are committed pre-executed.** The book build does not run them; a separate CI job does, and compares the main figures with `docs/figures.json`.
+- **Shared code lives in `src/rltk_prep.py`.** Notebook 2.2.1 shows it and checks that its copy matches.
 - **Numbers are real.** Every figure quoted in the narrative comes from the committed run of the accompanying notebook.
 - **The TOC grows with the content**, so the published site never shows placeholder pages.
 
 ## Open items
 
 - Licence choice (currently CC BY 4.0 for text, MIT for code) to confirm with UNSD.
-- Reference for the Statistics Norway business register case, requested from UNSD.
+- Statistics Norway business register: removed until a published reference is available.
+- Where the toolkit will be hosted, to confirm with UNSD. Files that contain the current address: `README.md`, `CITATION.cff`, `docs/_config.yml`, `content/00_front/how-to-use.md`, `content/00_front/contributors.md`, `content/05_practices/country-case-examples.md`, `content/07_faq/faq.md`.
 - Which country cases, if any, meet the production criterion, following the bilateral sessions of 14–15 September 2026.

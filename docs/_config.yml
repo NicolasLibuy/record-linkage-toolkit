@@ -30,9 +30,9 @@ html:
       concerning the legal status of any country, territory or area.
     </div>
 
-# Notebooks are committed with their outputs and are NOT re-executed at build
-# time. Splink's u-probability estimation is not seeded, so re-running the
-# notebooks in CI would silently change the figures quoted in the narrative.
+# Notebooks are committed with their outputs and are not re-executed by the book
+# build. A separate CI job (.github/workflows/notebooks.yml) runs them all and
+# compares the main figures with docs/figures.json.
 execute:
   execute_notebooks: off
 

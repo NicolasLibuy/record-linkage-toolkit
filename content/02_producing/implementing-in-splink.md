@@ -1,14 +1,21 @@
 # 2.6 Implementing the model in Splink
 
-Chapter 2.4 built a Fellegi–Sunter model by hand and reached an uncomfortable
-conclusion: it did not beat a hand-written deterministic rule. The reason was not
-the framework but the comparison — every method so far asked only whether two
-values were *identical*.
+Chapter 2.4 built a Fellegi–Sunter model by hand and found that it did about as well as a
+hand-written deterministic rule. One reason is that every method so far asked only whether
+two values were *identical*.
 
 This chapter hands the work to [Splink](https://moj-analytical-services.github.io/splink/)
-and fixes that. Two notebooks accompany it:
+and removes that limit. Two notebooks accompany it:
 [Building a Splink model](nb06-splink-settings-and-blocking.ipynb) and
 [Estimating the model parameters](nb07-comparisons-and-training.ipynb).
+
+```{note}
+**This chapter works with names, not with hashed identifiers.** It is an alternative to the exchange in
+[chapter 2.3](anonymisation.md), not the step after it. Chapters 2.6 to 2.9 assume the main case: one office
+holds identifying data from both sources under a legal basis, and only its linkage team sees the names. The
+analysts receive the linked file without them. If institutions cannot share names, use chapter 2.3, and accept
+that only exact agreement can be found: similar names cannot be compared once they are hashed.
+```
 
 ## Why a library
 
@@ -52,9 +59,7 @@ linker = Linker(
 `dedupe_only`, `link_only`, or `link_and_dedupe`.
 
 `retain_intermediate_calculation_columns=True` keeps the per-level detail that
-diagnostics need. Leave it out and `waterfall_chart()` later fails with a
-`ValueError` about missing columns — a common and confusing first encounter with
-the library.
+diagnostics need. Without it, `waterfall_chart()` fails later.
 
 ## Blocking rules
 
@@ -79,15 +84,14 @@ how many pairs a rule generates before you run anything, and
 `cumulative_comparisons_to_be_scored_from_blocking_rules_data()` shows how the
 union accumulates rule by rule.
 
-That cumulative table produced a result worth acting on. Of the six rules carried
-over from chapter 2.5, **two contributed zero additional pairs**: by the time the
-rules on full names and phonetic codes had run, the two built on the given-name
-initial had nothing left to find. They were pure cost. The end-to-end pipeline in
-[chapter 2.9](end-to-end-example.md) uses four rules and reaches the identical
-candidate set of 8,868 pairs.
+In general, a rule that adds no pairs after the others can be dropped. Check the logic
+before you count: a rule that is another rule plus one more condition can never add
+anything.
 
-A rule that seems sensible in the abstract can be redundant given the others, and
-counting is the only way to see it.
+The order also matters. Here the two exact rules are contained in the two phonetic ones.
+They are kept, and placed first, because Splink records in `match_key` the first rule that
+found each pair, which tells you later which pairs agreed exactly. The four rules together
+give the candidate set of **8,855 pairs** used from here on.
 
 ## Comparisons
 
@@ -108,12 +112,16 @@ Six ordered levels instead of two, each with its own estimated *m*, *u* and
 weight. `GONZALES` and `GONZALEZ` no longer sit in the same bucket as `GONZALES`
 and `MARTINEZ`.
 
+The three similarity thresholds are Splink's defaults and have not been tuned for this
+data. Jaro-Winkler gives extra credit for a shared beginning, which may not suit every
+naming system.
+
 ### Phonetic encoding
 
 Passing a Double Metaphone column adds a level for names that *sound* alike
 without being spelt alike — the idea used for blocking in chapter 2.5, now used
-for scoring. It inserts below the loosest string-similarity level, catching pairs
-that Jaro-Winkler cannot reach.
+for scoring. Splink places it between the 0.88 and 0.70 similarity levels. It catches
+names that sound alike but whose spelling is not close enough for the stricter levels.
 
 ```{note}
 Double Metaphone returns **two** codes per name, a primary and an alternate.
@@ -133,7 +141,7 @@ rare surname.
 `.configure(term_frequency_adjustments=True)` fixes it. Splink counts how often
 each value occurs and scales the weight for that specific value, so agreeing on a
 rare name is worth more than agreeing on a common one. Use it on any
-high-cardinality field with an uneven value distribution.
+field where some values are much more common than others.
 
 ## Estimating the parameters
 
@@ -149,9 +157,9 @@ of quantity.
 **λ** rests on an assumption you supply: what share of true matches your strict
 rule finds. On this data we passed `recall=0.5`, which chapter 2.4 shows is
 optimistic — the strict rules found about a quarter. Justify this number from a
-clerical sample where you can, and test how much the result moves if it is wrong.
-λ shifts every score by a constant, so it moves the threshold you need, not the
-ranking of pairs.
+clerical sample where you can, and test how much the result moves if it is wrong. Here it
+moves a little: assuming 0.25 gives 1,302 links at the 0.9 threshold, and assuming 1.0
+gives 1,238, against 1,267 with 0.5.
 
 ***u*** must be estimated from *randomly drawn* pairs, not from the candidate
 pairs. Blocking makes the candidate set unrepresentative by design — a fact
@@ -164,52 +172,74 @@ EM runs on a subset of pairs blocked on some field; the field used for that
 blocking cannot have its own *m* estimated in that session, so you run several
 sessions with different training rules and let them cover each other.
 
-```{warning}
-`estimate_u_using_random_sampling()` is **not seeded**. Two runs give slightly
-different parameters and therefore slightly different scores. This is a genuine
-reproducibility problem, treated properly in
-[chapter 2.9](end-to-end-example.md) and Section 3.
+**Always set a seed.** `estimate_u_using_random_sampling()` draws a random sample, and it
+accepts a `seed` argument. Without one, two runs give slightly different parameters and
+scores. With one, the results repeat:
+
+```python
+linker.training.estimate_u_using_random_sampling(max_pairs=5e6, seed=1)
 ```
+
+The seed makes a result repeatable, not more accurate. [Chapter 2.9](end-to-end-example.md)
+shows how little the choice of seed matters here. Seeded runs agree to many decimal places
+but not to the last digit, so compare rounded figures.
+
+**Read the training log.** Splink stops EM after 25 iterations by default, whether or not
+the parameters have settled. Compare the last change it prints with the tolerance. In this
+model one of the three sessions stops at that limit, with a change only just above the
+tolerance.
+
+## Look for parameters close to zero
+
+Training can push an *m* value to almost exactly zero, when no likely match in the training
+pairs fell on that level. In this model the *m* for a disagreement on nationality came out
+near 10⁻¹⁹. Taken literally, that says a true match can **never** disagree on nationality, so
+one miscoded field would rule a pair out whatever the names say. Measured on the known
+matches, about one in 180 disagrees.
+
+The notebook repairs this with a visible **floor**: no level may have an *m* below 0.001,
+and each field is then rescaled so that its values add up to one. The choice of 0.001 is a
+judgement, so it belongs in the documentation. In this data the floor does not change which
+pairs are accepted at 0.9. It matters for the next dataset.
 
 ## What the estimates look like, and a warning about reading them
 
 Because chapter 2.4 measured *m* and *u* directly from the known matches, we can
 check what EM produced without them.
 
-| Field | *m* by EM | *m* measured | *u* by sampling | *u* measured |
-|:--|--:|--:|--:|--:|
-| Given name | 0.9163 | 0.3232 | 0.000158 | 0.000149 |
-| First surname | 0.9574 | 0.4509 | 0.001506 | 0.001470 |
-| Second surname | 0.9404 | 0.4377 | 0.001748 | 0.001770 |
-| Sex | 0.9988 | 0.9162 | 0.499960 | 0.500436 |
-| Nationality | 1.0000 | 0.9944 | 0.674130 | 0.670525 |
+| Field | *m* by EM | *m*, all true matches | *m*, true matches on the training rule | *u* by sampling | *u* calculated |
+|:--|--:|--:|--:|--:|--:|
+| Given name | 0.916 | 0.323 | 0.894 | 0.000156 | 0.000148 |
+| First surname | 0.956 | 0.451 | 0.908 | 0.001584 | 0.001555 |
+| Second surname | 0.940 | 0.437 | 0.970 | 0.001759 | 0.001627 |
+| Sex | 0.999 | 0.916 | 0.996 | 0.500790 | 0.500475 |
+| Nationality | 0.999 | 0.994 | 1.000 | 0.670000 | 0.670265 |
 
-**The *u* estimates are excellent** — every one within about 6% of the
-measured value. Random sampling answers "how often do two different people agree
-on this?" directly, and little can go wrong.
+**The *u* estimates are close**, within about 8% of the calculated values. Random sampling
+answers "how often do two different people agree on this?" directly.
 
-**The *m* estimates are far from the measured values.** EM puts the exact-match
-*m* for the given name at 0.92 where the truth is 0.32 — optimistic by a factor
-of three.
+**The *m* estimates for names are far from the values among all true matches.** EM puts
+exact agreement on the given name at 0.92, where the measured value is 0.32.
 
-This is not a bug, and it will happen to you. EM only ever sees **candidate
-pairs**, and blocking selected those precisely because their names agree well.
-Among *those* pairs, a true match almost always does agree exactly, so 0.92 is a
-correct answer to the question EM was actually asked. It is the wrong answer to
-"how often do true matches in the population agree", because the true matches
-that disagree on names were filtered out before EM saw them. The same effect
-appears in λ: the estimate implies about 2,400 matching pairs where there are
-4,500.
+This is not a bug, and it will happen to you. Each training session sees only the pairs
+that satisfy its own rule, for example pairs that agree exactly on both surnames. So it
+estimates how often the given name agrees *among matches whose surnames already agree*. The
+third column of *m* measures exactly that, and it is close to what EM found. If the fields
+were independent the rule would make no difference. But errors cluster by record, as
+[chapter 2.4](linkage-approaches.md) showed, so a record with clean surnames nearly always
+has a clean given name too.
+
+λ is too low for a different reason. It implies about 2,400 matches where there are 4,500,
+because we assumed that the strict rules find half of all matches when they find about a
+quarter.
 
 Two consequences:
 
-- **Do not quote Splink's estimated parameters as population quantities.** They
-  are conditioned on the candidate set. "Our register's given-name accuracy is
-  92%" would be wrong.
+- **Do not quote Splink's estimated parameters as facts about your register.** "Our
+  register's given-name accuracy is 92%" would be wrong.
 - **Judge the model by how it ranks pairs, not by whether its parameters look
-  plausible.** Ranking depends on relative weights, and a model with biased
-  parameters can rank perfectly well. Whether it does is an empirical question —
-  [chapter 2.8](evaluation.md).
+  plausible.** A model with biased parameters can still separate matches from non-matches
+  well. Whether it does is an empirical question, for [chapter 2.8](evaluation.md).
 
 ## Did it work?
 
@@ -219,31 +249,39 @@ before:
 | Method | Precision | Recall |
 |:--|--:|--:|
 | Exact match on hashed identifiers (2.3) | 1.0000 | 0.2400 |
-| Best deterministic rule (2.4) | 0.9813 | 0.2567 |
-| Fellegi–Sunter, exact comparison, by hand (2.4), best F1 | 0.8356 | 0.2678 |
-| Fellegi–Sunter, exact comparison, by hand (2.4), perfect precision | 1.0000 | 0.2418 |
+| Best deterministic rule (2.4) | 0.9813 | 0.2564 |
+| Fellegi–Sunter, exact comparison, by hand (2.4), best F1 | 0.8355 | 0.2676 |
+| Fellegi–Sunter, exact comparison, by hand (2.4), perfect precision | 1.0000 | 0.2407 |
 | **Splink model, threshold 0.95** | **1.0000** | **0.2747** |
 | **Splink model, threshold 0.50** | **0.9842** | **0.3049** |
 
-Be precise about what that shows. At *identical* precision of 1.0000, fuzzy
-comparison buys about 3.3 percentage points of recall over the hand-built exact
-model (0.2418 to 0.2747). At a precision around 0.98 to 0.99, it buys about 5.5
-points (0.2502 for the exact model at 0.9929, against 0.3049 at 0.9842). Both are
+Be precise about what that shows. The thresholds in this table were picked by looking at
+the same labels that score them, so all the figures are in-sample. At the same observed
+precision of 1.0000, fuzzy comparison buys about 3.4 percentage points of recall over the
+hand-built exact model (0.2407 to 0.2747). At a precision around 0.98 to 0.99, it buys about
+5.5 points (0.2500 for the exact model at 0.9929, against 0.3049 at 0.9842). Both are
 real gains on pairs no exact method could see. Neither is a transformation.
 
 The honest summary of chapters 2.3 to 2.6 is that **method improvements moved
 recall from 0.24 to 0.30 on this data, and the remaining constraint is not the
 model.**
 
-Chapter 2.5 measured that constraint: with these blocking rules only 41.8% of
-true matches ever become candidate pairs. The model is capturing roughly three
-quarters of what blocking left available. Squeezing the last quarter out of the
-model is hard work for a few points; **raising the blocking ceiling is where the
-recall actually is.**
+What is it, then? Blocking looks like the obvious answer. Only 41.8% of true matches ever
+become candidate pairs, and at 0.9 the model finds 67% of those. So the notebook tests it, by
+scoring every pair that agrees on *any one* name:
 
-That is a common and counter-intuitive finding. Attention goes to the model
-because the model is the interesting part. The data usually says the bottleneck
-is upstream.
+| Pairs scored | Reachable matches | Accepted at 0.9 | Correct | Recall |
+|--:|--:|--:|--:|--:|
+| 8,855 (four rules) | 1,881 | 1,267 | 1,262 | 0.280 |
+| 2,419,524 (any one name as well) | 2,683 | 1,334 | 1,329 | 0.295 |
+
+Hundreds of times more pairs, and recall barely moves. **The limit is the identifying
+information.** Many true matches agree on no name at all, and sex and nationality cannot make
+up for it. Another identifier, above all a date of birth, would help far more than further
+work on blocking rules or on the model.
+
+Your data may be different. The point is to run the test before deciding where to spend the
+effort.
 
 ## Saving the model
 
@@ -260,10 +298,9 @@ Load it later by passing the path where settings would go:
 linker = Linker(tables, settings="models/linkage-model.json", db_api=DuckDBAPI())
 ```
 
-Estimation is expensive and scoring is cheap, so train once and load thereafter.
-Given that *u* estimation is unseeded, saving the model is also the only way to
-make a linkage exactly reproducible. This toolkit ships its trained model for
-that reason, and the following chapters load it.
+Estimation is slow and scoring is fast, so train once and load thereafter. A saved model
+also lets someone else audit the linkage, or apply it to new data, without repeating the
+estimation. This toolkit ships its trained model, and the following chapters load it.
 
 [Chapter 2.7](thresholds-and-clustering.md) takes that file and turns scores into
 a linked dataset.

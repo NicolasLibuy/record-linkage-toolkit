@@ -18,8 +18,9 @@ every check below on the bundled data. The figures quoted here come from it.
 
 Read the data as **text**, always. Letting a CSV reader infer types is the most
 common way to silently damage identifying data: identifiers that look numeric
-lose their leading zeros, codes become floats, and the string `NA` becomes a
-missing value indistinguishable from a genuinely blank field.
+lose their leading zeros, and codes become floats. Reading as text does not settle
+one thing: pandas still turns the literal string `NA` into a missing value unless
+you pass `keep_default_na=False`. Decide that one on purpose.
 
 Then look at the columns you might compare, and at nothing else yet.
 
@@ -30,17 +31,16 @@ percentage is not the number that matters. What matters is how many records
 carry **enough** fields to be compared at all.
 
 In the bundled registers, each identifying field is missing for between 2% and
-5% of records — unremarkable. But because the missingness is spread across
+6% of records — unremarkable. But because the missingness is spread across
 fields rather than concentrated in the same broken rows, only **80.5%** and
 **82.5%** of records carry all five identifying fields. A rule that requires
 every field to be present therefore discards about one record in five before it
 starts.
 
 Whether that is acceptable depends on **who** those records are. If
-incompleteness is random, you lose precision. If the people with incomplete
-records differ systematically from the rest — younger, more mobile, more
-recently registered, less formally employed — then dropping them biases the
-result in exactly the dimension you were probably trying to measure. Section 3
+incompleteness is random, you have fewer records and less precise estimates. If the people with incomplete
+records differ systematically from the rest, for example because they are younger,
+more mobile or more recently registered, then dropping them biases the result. Section 3
 returns to this as differential linkage error; the point here is that the
 decision is taken during preparation, often without anyone noticing they took
 it.
@@ -84,11 +84,16 @@ profiling.
 If a register contains the same person three times, every match is a match to
 three records, and any count you publish is wrong.
 
-With no identifier available, use the identifying fields themselves as a rough
-proxy and count how many records share all of them. In the bundled registers the
-answer is zero: both files are person-based. In real administrative data the
-answer is frequently very different, and it sends you back to the file-type
-decision in [chapter 2.1](defining-the-use-case.md).
+With no reliable person identifier, exact agreement on all the identifying fields
+can serve as a first check for obvious duplicates. It is a lower bound: two records
+of the same person may differ in spelling, or one may have a missing value.
+
+In the bundled registers no complete records are exact duplicates. That alone would
+not prove that each person appears only once. Here we know it because the files were
+built with one record per person. With real data you would need a reliable source
+identifier, knowledge of how the register is maintained, or a deduplication exercise
+within each file. The answer sends you back to the file-type decision in
+[chapter 2.1](defining-the-use-case.md).
 
 ## Three structural prerequisites
 
@@ -143,9 +148,9 @@ comparison field where addresses exist.
 This is the central judgement of the whole chapter, and it does not have a
 default answer.
 
-**Standardising more raises sensitivity and lowers specificity.** You find more
-of the true matches, and you also create more false ones. Standardising less
-does the reverse.
+**Standardising more raises recall and can lower precision.** You find more of the
+true matches, and you also create more false ones. Standardising less does the
+reverse.
 
 The classic illustration is the surname `O'Malley`:
 
@@ -170,7 +175,16 @@ compare precision and recall, using the evaluation tools of
 The practical advice: standardise in explicit, separable steps rather than one
 opaque function, so you can vary the level and compare. And apply exactly the
 same steps to both sources — cleaning the two sides differently is a reliable
-way to destroy matches you would otherwise have found.
+way to destroy matches you would otherwise have found. In this toolkit both sides
+use the functions in `src/rltk_prep.py`.
+
+Check also what your cleaning **destroys**. A rule that keeps only the letters A to Z
+turns a placeholder such as `.` or `-` into an empty string, and it does the same to
+a whole name written in another alphabet. Two empty strings would then count as
+agreement. The toolkit's functions turn such values into missing and count them: 105
+second surnames in one register and 76 in the other, all of them placeholders. If
+your names are not in the Latin alphabet, you need transliteration or a different
+rule.
 
 ## What to record
 
@@ -180,7 +194,7 @@ such. At minimum:
 - the exact cleaning and standardisation applied to each field, as code;
 - completeness and cardinality of each identifying field, per source, measured
   before and after;
-- how many values each standardisation step collapsed;
+- how many values each standardisation step collapsed, and how many it emptied;
 - any records excluded, how many, and on what rule;
 - the duplication check and its result.
 

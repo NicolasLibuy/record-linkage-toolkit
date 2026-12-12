@@ -1,14 +1,11 @@
-# 5.3 Country case examples
+# 5.3 Submit your country case
 
-A living list of national statistical offices that have implemented record
-linkage and are **using it in the production of official statistics**.
+If you would like your country's example to be included in
+[section 5.2](other-practices.md), please submit it to UNSD.
 
 ```{note}
-**This list is currently empty, and that is deliberate.**
-
-The criterion below is implementation, not intention. As of October 2026 no
-case has yet met it and been agreed for publication. Entries will be added
-individually as they qualify.
+An online submission form is being prepared, and the link will be added here. Until then, please
+[open an issue](https://github.com/NicolasLibuy/record-linkage-toolkit/issues) and UNSD will get in touch.
 ```
 
 ## What qualifies
@@ -35,33 +32,20 @@ use.
 
 ## Why the bar is set there
 
-Three reasons, all learned from building this section.
+**A proposal teaches a different lesson.** A well-designed linkage that never ran tells a reader what a good design looks
+like, and nothing about what happens when it meets a real register, a real legal department and a real deadline. That second
+thing is what is scarce.
 
-**A proposal teaches the wrong lesson.** A well-designed linkage that never ran
-tells a reader what a good design looks like, and nothing about what happens when
-it meets a real register, a real legal department and a real deadline. That
-second thing is what is scarce.
+**Publishing a case implies an endorsement.** An office reading this section will reasonably assume that a listed case is one
+to copy.
 
-**Publishing a case implies an endorsement.** An office reading this section will
-reasonably assume that a listed case is one to copy. That should only be true of
-cases that survived contact with production.
+Cases are added as each is ready. There is no deadline.
 
-**Nobody benefits from a padded list.** A short list of real cases is more useful
-than a long list of aspirations, and it stays credible.
+## Who can contribute?
 
-## Publication is incremental
-
-Cases are added **as each reaches a publishable stage**, not held back until a
-complete set exists. There is no target number and no schedule. A section with
-two real cases and an open invitation is doing its job.
-
-## Open beyond any one cohort
-
-This toolkit came out of a training programme with eight countries, but this
-section is not about them. Any national statistical office, or any national
-institution producing official statistics, is welcome to contribute a case
-meeting the criterion above — whether or not it has any connection to that
-programme, and whether or not it used the methods in this toolkit.
+Any national statistical office, or any national institution producing official statistics, is welcome to contribute a case
+meeting the criterion above, whether or not it has any connection to the training programme behind this toolkit, and whether
+or not it used the methods described here.
 
 A case that reached production with RELAIS, with fastLink, with a deterministic
 rule set, or with software written in-house is as welcome as one that used
@@ -69,9 +53,8 @@ Splink. What is being documented is the *practice*, not the tool.
 
 ## How to contribute a case
 
-[Open an issue](https://github.com/NicolasLibuy/record-linkage-toolkit/issues) or
-contact UNSD. A case write-up is short — one to two pages — and should cover the
-following. Nothing here requires disclosing anything confidential; if a question
+Make your submission to UNSD as described at the top of this page. A case write-up is short, one to two pages, and should
+cover the following. Nothing here requires disclosing anything confidential; if a question
 cannot be answered publicly, say so, which is itself informative.
 
 ### 1. The use case
@@ -106,13 +89,3 @@ The most useful section of any case study, and the one most often omitted.
 
 ### 8. References
 Links to any published methodology, so a reader can go to the primary source.
-
-## Meanwhile
-
-Externally documented national cases — the UK, Uruguay, Colombia and Chile — are
-written up in [Documented national practice](other-practices.md), each read from
-the office's own published methodology.
-
-They are in a separate chapter for a reason: they are cases this toolkit's
-authors read about, not cases the offices contributed. A contributed case, with
-the access negotiation and the "what we would do differently", is worth more.

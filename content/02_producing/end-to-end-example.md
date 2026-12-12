@@ -28,59 +28,46 @@ That sequence does not change between projects. Everything else does.
 | Item | Value |
 |:--|:--|
 | Sources | Synthetic health-insurance register (30,000) × social-security register (27,000) |
-| Link type | `link_only`, 1:1 expected |
+| Link type | `link_only`; one-to-one enforced when clustering |
 | Identifying variables | Given name, first surname, second surname, sex, nationality |
 | Cleaning | Uppercase, strip accents and punctuation, collapse whitespace |
 | Phonetic encoding | Double Metaphone on all three name fields |
-| Blocking | 4 rules, unioned → **8,868 candidate pairs** (1.1 × 10⁻⁵ of all possible pairs) |
+| Blocking | 4 rules, unioned → **8,855 candidate pairs** (1.1 × 10⁻⁵ of all possible pairs) |
 | Comparisons | Fuzzy name comparison with a phonetic level; term-frequency adjusted |
-| Estimation | λ from deterministic rules (recall = 0.5); *u* by random sampling; *m* by EM over 3 training rules |
+| Estimation | λ from deterministic rules (recall = 0.5); *u* by random sampling (seed 1); *m* by EM over 3 training rules, with a floor of 0.001 |
 | Threshold | 0.9 match probability |
-| Result | **1,271 linked pairs**, 55,729 clusters, **0** clusters larger than two |
-| Precision | 0.9961 |
-| Recall | 0.2813 against all true matches; 0.67 against the blocking ceiling |
-| Blocking ceiling | 0.4182 |
+| Result | **1,267 linked pairs**, 55,733 clusters, **0** clusters larger than two |
+| Precision (95% interval) | 0.996 (0.991–0.998) |
+| Recall (95% interval) | 0.280 (0.268–0.294) against all true matches; 0.67 against the blocking ceiling |
+| Blocking ceiling | 0.4180 |
 
-Note that this uses **four** blocking rules where chapter 2.6 used six. The
-cumulative analysis there showed two of them contributed no additional pairs, so
-they were dropped: identical candidate set, less work. That is what counting
-before committing is for.
+Three of those rows need an answer key. On your own data, replace them with estimates from clerical
+review, or write "not measured".
 
-## A live demonstration of the reproducibility problem
+## Making the run reproducible
 
-This notebook re-trains rather than loading the saved model, which makes it a
-useful test of something the earlier chapters only asserted.
+This notebook trains the model again rather than loading the saved one, which makes it a useful test: does
+a fresh run give the same result? It does. The *u* estimation is given a `seed`, and the scores agree with
+those of the shipped model to many decimal places.
 
-The pipeline is the same as the one that produced the saved model, down to the
-two deterministic rules used to estimate λ, so the two runs differ in exactly one
-step. Even so, the results differ: at the 0.9 threshold this run accepts 1,271
-pairs with recall 0.2813, against 1,267 and 0.2804 in chapter 2.7, and on other
-runs the gap is smaller or absent. The cause is single and specific:
-`estimate_u_using_random_sampling()` draws a fresh random sample each time, and
-nothing seeds it.
+What if we had chosen another seed?
 
-How much it matters depends on the sample size. Estimating the same *u* parameter
-three times at each of two sample sizes:
+| Seed | Links at 0.9 | Correct | Precision | Recall |
+|--:|--:|--:|--:|--:|
+| 1 | 1,267 | 1,262 | 0.9961 | 0.2804 |
+| 2 | 1,269 | 1,264 | 0.9961 | 0.2809 |
+| 3 | 1,272 | 1,267 | 0.9961 | 0.2816 |
+| 4 | 1,268 | 1,263 | 0.9961 | 0.2807 |
 
-| Sample size | Estimates of one *u* parameter | Spread |
-|:--|:--|--:|
-| 10,000 pairs | 0.000092, 0.000195, 0.000222 | 0.000130 |
-| 1,000,000 pairs | 0.000158, 0.000141, 0.000154 | 0.000017 |
+The results differ by a few links, well inside the 95% interval. They are equally valid, so do not read
+anything into differences of this size.
 
-At the small size the largest estimate is more than twice the smallest. A
-hundred times more pairs narrows the spread about sevenfold, but it still
-varies, and it never settles.
+The sample size matters more than the seed. For a rare agreement such as the same given name, where *u* is
+about 0.00015, the standard error of the estimate is 82% of its value with 10,000 sampled pairs, 8% with a
+million, and 4% with the five million used here.
 
-Why, then, do precision and recall barely move? Because the model's **ranking**
-of pairs is robust to small parameter changes: a pair scoring far above the
-threshold keeps scoring far above it. The instability surfaces where the score
-distribution is thin — which is exactly around a threshold chosen by optimising
-something, as chapter 2.8's F1-optimal threshold was.
-
-The lesson is not "use a big sample and stop worrying". It is that **an unseeded
-estimation step makes results irreproducible by default**, and the reliable fix
-is to train once, save the model, and version it alongside the code. Section 3
-treats this as a requirement rather than a nicety.
+Two habits make a linkage reproducible: **set the seed, and save the trained model** next to the code, with
+the versions of the libraries used. Section 3 treats both as requirements.
 
 ## Adapting this to your own data
 
@@ -90,17 +77,16 @@ Five things to change, in order of how much thought each needs.
    a date of birth, add it** — it is usually the single most valuable comparison
    field available, and its absence is what makes this a deliberately hard
    example. Expect substantially better results than the ones here.
-2. **The cleaning.** These functions suit Latin-script names with two surnames.
-   Your setting may need transliteration, different punctuation handling, or no
+2. **The cleaning.** These functions suit Latin-script names with two surnames, and they remove
+   everything else. Your setting may need transliteration, different punctuation handling, or no
    accent stripping at all.
 3. **The blocking rules.** Do not copy these. Design them against your own data
-   and measure pair completeness, as [chapter 2.5](blocking.md) sets out. This is
-   where most of the achievable recall is decided, and on this data it was the
-   binding constraint by a factor of ten.
+   and check what they lose, as [chapter 2.5](blocking.md) sets out. A match lost at
+   blocking cannot be recovered later.
 4. **The `recall=0.5` assumption** in the λ estimate. Justify it from a clerical
    sample, or test how much the result moves if it is wrong.
 5. **The threshold.** Choose it from your error preference and your measured error
-   rates, not from this notebook.
+   rates, not from this notebook. A larger register needs a stricter one.
 
 What should not need to change is the shape: prepare, block, compare, train,
 predict, threshold, cluster, evaluate, document.
@@ -115,22 +101,20 @@ best deterministic rule 0.26, because genuine matches agree exactly on a given
 name only a third of the time.
 
 **The scoring framework alone does not fix that.** Fellegi–Sunter with exact
-comparison, counted exactly, did not beat a hand-written rule: at comparable
+comparison, counted exactly, did about as well as a hand-written rule: at comparable
 precision it reached recall 0.25, against 0.26 for the stepwise rule.
 
 **Fuzzy comparison helps, but modestly.** The trained Splink model reached 0.27
-at identical precision, or 0.30 accepting a small precision cost.
+with no false links found, or 0.30 accepting a small precision cost.
 
-**Blocking was the binding constraint all along.** With these rules only 41.8% of
-true matches ever became candidate pairs. At the F1-optimal threshold the model
-found 86% of what was reachable, and blocking discarded ten times more matches
-than the model missed (2,618 against 272). At the stricter 0.9 threshold used
-above the model is more conservative — it finds 67% of what was reachable — but
-blocking is still the larger loss by a factor of four.
+**The limit is the identifying information.** Blocking let through only 41.8% of true matches, and it is
+tempting to blame it. But scoring every pair that agrees on any one name raised recall only from 0.280 to
+0.295. Errors in this data cluster by record: 1,994 of the 4,500 true matches agree on no name at all, and
+nothing in the remaining fields can make up for that.
 
-**And the error is differential.** Recall is two and a half times higher for long
-given names than short ones, and a third lower for records with missing fields.
-The headline rate conceals it.
+**And the error is differential.** At the 0.9 threshold, recall is more than three times higher for the
+longest given names than for the shortest, and lower still for records with no given name, sex or
+nationality recorded. The headline rate conceals it.
 
 Those five findings are specific to this dataset — one with no date of birth and
 heavily corrupted names. What generalises is the method that produced them:

@@ -112,7 +112,8 @@ editing, imputation and coding rates, and coherence with other sources. Two of
 the nineteen are about linkage directly:
 
 - **rate of unlinkable units** — records that cannot participate in linkage at
-  all, the distinction [chapter 2.8](../02_producing/evaluation.md) argues matters;
+  all, close to the separation of records with missing key fields in
+  [chapter 2.8](../02_producing/evaluation.md), though the definitions may differ;
 - **linkage rate from one register to a base register**.
 
 The guidance attached to the linkage-rate indicator is careful in exactly the way
@@ -132,7 +133,7 @@ discovering it during the pilot.
 [*Guía de indicadores para la evaluación de la calidad de los registros
 administrativos*](https://www.ine.gob.cl/docs/default-source/buenas-practicas/directrices-metodologicas/medicion-de-la-calidad/registros-administrativos/gu%C3%ADa-de-indicadores-para-evaluar-calidad-de-los-registros-administrativos.pdf)
 (guide to quality indicators for administrative registers), first version, March
-2024.*
+2024, pages 3, 8, 12 and 24.*
 
 ## 5. Staffing
 
@@ -146,7 +147,7 @@ the method as part of its remit, rather than a task assigned to whoever is
 available.
 
 *Source: Instituto Nacional de Estadística (Uruguay),
-[*Metodología del Censo Combinado 2023*](https://www5.ine.gub.uy/documents/CENSO%202023/Metodolog%C3%ADa%20del%20Censo%20Combinado%202023.pdf).*
+[*Metodología del Censo Combinado 2023*](https://www5.ine.gub.uy/documents/CENSO%202023/Metodolog%C3%ADa%20del%20Censo%20Combinado%202023.pdf), page 2.*
 
 Minimum viable staffing for an office starting out:
 

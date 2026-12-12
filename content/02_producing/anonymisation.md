@@ -1,21 +1,22 @@
-# 2.3 Anonymisation and safe data preparation
+# 2.3 Pseudonymisation and safe data preparation
 
 Linkage needs identifying information. Data protection exists to limit who sees
-identifying information. This chapter is about the standard way of holding both
-of those at once, what it achieves, and — the part usually left out — what it
-costs you in matches.
+identifying information. This chapter is about the standard way of balancing these
+two requirements, what it achieves, and, the part usually left out, how many true
+matches it can cost.
 
 The accompanying notebook,
 [Building pseudonymous identifiers](nb02-pseudonymisation.ipynb), implements
-everything here and measures the cost on the bundled data.
+the methods described in this chapter and measures their impact on the matches found
+in the bundled data.
 
 ## Anonymisation and pseudonymisation are not the same
 
-The words are used loosely and the distinction matters legally.
+The words are used loosely, and the distinction usually matters legally. The details
+depend on your law, so check the definitions that apply to you.
 
-**Anonymisation** removes the possibility of identifying an individual. Done
-properly, the result is no longer personal data and falls outside most data
-protection regimes. It is also, by construction, no longer linkable at the
+**Anonymisation** removes the possibility of identifying an individual. Under many
+data protection laws, data that is truly anonymous is no longer personal data. It is also, by construction, no longer linkable at the
 individual level, because linkage *is* identification of a sort.
 
 **Pseudonymisation** replaces direct identifiers with a substitute value. The
@@ -44,7 +45,7 @@ The third is the one that determines the design.
 
 ## The separation principle
 
-The institutional pattern that makes linkage acceptable in most jurisdictions:
+A widely used institutional pattern for protecting privacy in linkage:
 
 - the people who perform the **linkage** see identifiers but not the substantive
   content — no incomes, no diagnoses, no outcomes;
@@ -59,8 +60,11 @@ audiences:
 
 | File | Contains | Who holds it |
 |:--|:--|:--|
-| **Shareable extract** | Pseudonymous key plus non-identifying attributes | Can cross an institutional boundary |
+| **Shareable extract** | Pseudonymous key plus only the attributes the analysis needs | Can cross an institutional boundary, under an agreement |
 | **Internal linkage key** | The mapping from pseudonym back to the record and its identifiers | Never leaves the institution that made it |
+
+Keep the attributes in the shareable extract to a minimum. Sex or nationality does not
+name anyone, but every extra attribute makes it easier to work out who a row is about.
 
 The internal key is what lets you attach results back to your own records once
 the linkage returns. Losing it means the linked output cannot be used.
@@ -87,24 +91,37 @@ second. Hashing a name is not much harder: national name frequency lists are
 public, so an attacker with a candidate list can hash every entry and compare.
 This is a dictionary attack, and it works.
 
-### Salt and pepper
+### Use a secret key: HMAC
 
-The defence is to mix a secret into the input before hashing, so that an
-attacker without the secret cannot precompute anything.
+The defence is to mix a secret into the calculation, so that an attacker without the
+secret cannot precompute anything. The standard construction is called **HMAC**. Every
+common language has an implementation, and you should use it rather than joining a
+secret to the value yourself.
 
-- A **salt** varies per record. Excellent for stored passwords. Useless for
-  linkage, because the same person in two systems would get two different
-  hashes.
-- A **pepper** is a single secret constant, shared by the institutions doing the
-  linkage. This is what linkage requires.
+Both institutions must use the **same** key, or their identifiers will never agree. (A
+shared secret of this kind is sometimes called a *pepper*. A *salt*, which is different
+for every record, is right for stored passwords and useless for linkage.)
 
-The pepper is the entire security of the scheme, so:
+The key is the whole security of the scheme, so:
 
-- it is **never** in code, in a notebook, or in version control — read it from
-  an environment variable or a secrets vault;
+- it is **never** in code, in a notebook, or in version control. Read it from an
+  environment variable or a secrets vault;
 - it is shared through a channel separate from the data;
-- if it leaks, every identifier ever produced with it is compromised and must be
-  re-issued.
+- it is different for each project, so that files from two projects cannot be linked to
+  each other;
+- if it leaks, every identifier produced with it is compromised and must be re-issued.
+
+### What a secret key does not protect against
+
+**Insiders.** The key stops outsiders. Anyone who holds it, at either institution, can
+hash a list of names and test which of them are in the other file. Where that matters,
+use a trusted third party, or let a separate custodian hold the key, so that nobody
+holds both the key and the other side's file.
+
+**Frequency.** Equal inputs give equal outputs. If a file has several rows per person,
+anyone can see how often each identifier repeats, even without the key. Hashing fields
+one by one is worse: the most common hashed surname is very probably the most common
+surname in the country.
 
 ### The key string
 
@@ -123,6 +140,12 @@ as an empty string keeps the record linkable, but a person whose second surname
 is recorded in one system and not the other will produce two different
 identifiers. They are the same person, and the method will not find them.
 
+Write all of this down in one shared specification: the algorithm, the text encoding,
+the cleaning code and its version, the fields and their order, and how missing values
+are handled. Include a **test vector**, which is a made-up person and the identifier it
+must produce. Each side checks it before exchanging any data. The notebook produces an
+example.
+
 ## What it costs: the numbers
 
 This is the part that is usually asserted rather than measured. The bundled data
@@ -138,24 +161,24 @@ when present):
 | Records that received an identifier (social security) | 23,415 of 27,000 (86.7%) |
 | Pairs proposed | 1,080 |
 | Pairs that were correct | 1,080 |
-| **Precision** | **1.0000** |
-| **Recall** | **0.2400** |
+| **Precision** (95% interval) | **1.000** (0.996–1.000) |
+| **Recall** (95% interval) | **0.240** (0.228–0.253) |
 | True matches never found | 3,420 |
 
 Read those two numbers together.
 
-**Precision is 1.0000.** Every proposed pair was right. Five cleaned identifying
-fields agreeing exactly is strong evidence, and in a file this size coincidental
-agreement essentially does not happen. (In a register of tens of millions it
-would happen occasionally, so expect very high precision rather than exactly
-one.)
+**No false link was found.** Five cleaned identifying fields agreeing exactly is
+strong evidence. But zero errors among about a thousand pairs is still compatible with
+a true error rate of up to about 0.4%, and the risk grows with the size of the files. In
+registers of tens of millions, some different people will share all five values.
 
-**Recall is 0.2400.** Three quarters of the real matches were never found, for
-two structural reasons:
+**Recall is 0.240.** Three quarters of the real matches were never found, for two
+structural reasons:
 
-1. About 15% of records never received an identifier at all, because a required
-   field was missing.
-2. Any difference in any field — one letter, one accent that survived cleaning,
+1. In 1,149 of them, at least one of the two records never received an identifier,
+   because a required field was missing. (About 15% of all records are in that
+   position.)
+2. In the other 2,271, the two identifiers differ. Any difference in any field — one letter, one accent that survived cleaning,
    an abbreviated given name, a second surname present in one system only —
    produces two unrelated hashes.
 
@@ -166,14 +189,16 @@ error, and administrative data contains error. That is a ceiling, not a bug.
 
 **First, a privacy mechanism has excluded a subpopulation.** The 15% of records
 with a missing required field were removed from the analysis by a decision that
-looked purely technical. Whether those people differ systematically from the rest
-— and in administrative data they usually do — is now a question you have to
-answer and report. This is where differential linkage error enters a project,
+looked purely technical. Whether those records differ systematically from the rest
+is now a question that must be examined empirically. In many administrative systems,
+missing identifying information is associated with particular collection processes or
+population groups, but the direction and size of that association should not be
+assumed. This is where differential linkage error enters a project,
 long before anyone computes a match weight.
 
 **Second, exact matching on pseudonyms is a floor, not a ceiling.** It is an
-excellent first pass: fast, defensible, and its precision means anything it finds
-can be trusted. Many offices run it as stage one and apply something more
+excellent first pass: fast, defensible, and with very few false links in files of this
+size. Many offices run it as stage one and apply something more
 tolerant to what remains. What it cannot do is deliver a complete linkage, and
 publishing a match rate from it without saying so would understate the overlap
 between two registers by a factor of about four.

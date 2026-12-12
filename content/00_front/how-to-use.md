@@ -18,6 +18,26 @@ Section 2 is the longest by some distance, because it carries the method. Each
 of its chapters pairs a narrative page with a notebook that performs that step
 on the bundled data.
 
+## What you need before you start
+
+You do not need experience of record linkage. You will get most from the toolkit if your
+team has, between its members:
+
+- **working familiarity with Python**: reading a file, cleaning text, filtering, grouping
+  and joining tables with pandas, and running a Jupyter notebook. If that is missing,
+  [Building the capability](../06_reference/open-source-courses.md) suggests a route and
+  free materials;
+- **basic statistics**: proportions, conditional probability and confidence intervals.
+  No calculus is needed;
+- **knowledge of the source data**: someone who knows how the registers are collected
+  and what their fields really mean;
+- **someone who can speak for the legal and governance side**, because access usually
+  takes longer than the analysis.
+
+You can work through everything on the synthetic data without access to any real register.
+To decide whether a real project is ready to begin, use the checklist in
+[chapter 1.4](../01_why/readiness-check.md).
+
 ## Reading paths
 
 **If you will build the pipeline**, read everything in order. Section 2 assumes
@@ -25,7 +45,7 @@ you are running the notebooks as you go, not only reading them.
 
 **If you are responsible for the data rather than the code**, Sections 1, 3 and
 4 are the ones written for you, plus chapters 2.1 (defining the use case), 2.3
-(anonymisation) and 2.8 (evaluation). You can skip the Splink chapters and still
+(pseudonymisation) and 2.8 (evaluation). You can skip the Splink chapters and still
 follow what the pipeline does and what its output means.
 
 **If you are deciding whether to start a linkage project at all**, Section 1
@@ -55,13 +75,21 @@ Then open any notebook and run it top to bottom. Each one is self-contained: it
 reads the data in `data/`, does its work, and does not depend on you having run
 a previous notebook first.
 
-Notebooks in this book are published with their outputs already in place and are
-not re-executed when the site is built. That is deliberate. Splink estimates one
-of its parameters by random sampling that is not fixed by a seed, so the exact
-figures move slightly between runs. The published numbers come from a specific
-run, and if you re-run a notebook yourself you should expect small differences
-in the last decimal places, and occasionally in a chosen threshold. This is a
-real property of the method, and chapter 3.1 treats it as one.
+Notebooks in this book are published with their outputs already in place. Every random
+step is given a fixed seed, so if you run a notebook yourself you should get the same
+figures. They are checked automatically: each change to the repository runs all the
+notebooks and compares the main figures with the ones quoted in the text.
+
+`requirements.txt` lists the supported range of each package. `requirements-lock.txt`
+lists the exact versions the published figures were produced with. Use the second if you
+want to reproduce them exactly:
+
+```bash
+pip install -r requirements-lock.txt      # Python 3.12
+```
+
+The functions that clean the data are in `src/rltk_prep.py`. Notebook 2.2.1 builds them step
+by step and the later notebooks import them, so keep the folder structure as it is.
 
 ## The data
 
@@ -91,4 +119,5 @@ project touches the model from the specification of needs through to evaluation.
 
 Corrections, questions and country cases are welcome. Open an issue in the
 [repository](https://github.com/NicolasLibuy/record-linkage-toolkit/issues), or
-see [Contributors](contributors.md) for how country practices are added.
+see [Submit your country case](../05_practices/country-case-examples.md) for how country
+practices are added.

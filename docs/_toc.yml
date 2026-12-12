@@ -20,6 +20,7 @@ parts:
       - file: content/01_why/demand-for-linked-data.md
       - file: content/01_why/limits-of-single-source.md
       - file: content/01_why/linkage-as-a-solution.md
+      - file: content/01_why/readiness-check.md
 
   - caption: 2. Producing linked data
     chapters:

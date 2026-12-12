@@ -1,13 +1,13 @@
 {
     "link_type": "link_only",
-    "probability_two_random_records_match": 3.0074074074074073e-06,
+    "probability_two_random_records_match": 3.0049382716049385e-06,
     "retain_matching_columns": true,
     "retain_intermediate_calculation_columns": true,
     "additional_columns_to_retain": [
         "true_person_id"
     ],
     "sql_dialect": "duckdb",
-    "linker_uid": "19btzb72",
+    "linker_uid": "ttabctrt",
     "em_convergence": 0.0001,
     "max_iterations": 25,
     "bayes_factor_column_prefix": "bf_",
@@ -25,19 +25,11 @@
             "sql_dialect": "duckdb"
         },
         {
-            "blocking_rule": "(SUBSTRING(l.nombre_clean, 1, 1) = SUBSTRING(r.nombre_clean, 1, 1)) AND (l.\"ap1_clean\" = r.\"ap1_clean\") AND (l.\"ap2_clean\" = r.\"ap2_clean\")",
-            "sql_dialect": "duckdb"
-        },
-        {
             "blocking_rule": "(l.\"ap1_dm\" = r.\"ap1_dm\") AND (l.\"ap2_dm\" = r.\"ap2_dm\")",
             "sql_dialect": "duckdb"
         },
         {
             "blocking_rule": "(l.\"nombre_dm\" = r.\"nombre_dm\") AND (l.\"ap1_dm\" = r.\"ap1_dm\")",
-            "sql_dialect": "duckdb"
-        },
-        {
-            "blocking_rule": "(SUBSTRING(l.nombre_clean, 1, 1) = SUBSTRING(r.nombre_clean, 1, 1)) AND (l.\"ap1_dm\" = r.\"ap1_dm\") AND (l.\"ap2_dm\" = r.\"ap2_dm\")",
             "sql_dialect": "duckdb"
         }
     ],
@@ -55,8 +47,8 @@
                 {
                     "sql_condition": "\"nombre_clean_l\" = \"nombre_clean_r\"",
                     "label_for_charts": "Exact match on nombre_clean",
-                    "m_probability": 0.9163221349189713,
-                    "u_probability": 0.00015841518117694142,
+                    "m_probability": 0.9162713682010055,
+                    "u_probability": 0.00015647592781020724,
                     "fix_m_probability": false,
                     "fix_u_probability": false,
                     "tf_adjustment_column": "nombre_clean",
@@ -65,45 +57,45 @@
                 {
                     "sql_condition": "jaro_winkler_similarity(\"nombre_clean_l\", \"nombre_clean_r\") >= 0.92",
                     "label_for_charts": "Jaro-Winkler distance of nombre_clean >= 0.92",
-                    "m_probability": 0.02420590160238074,
-                    "u_probability": 0.0003247048011843156,
+                    "m_probability": 0.02431405112340807,
+                    "u_probability": 0.0003292688641353826,
                     "fix_m_probability": false,
                     "fix_u_probability": false
                 },
                 {
                     "sql_condition": "jaro_winkler_similarity(\"nombre_clean_l\", \"nombre_clean_r\") >= 0.88",
                     "label_for_charts": "Jaro-Winkler distance of nombre_clean >= 0.88",
-                    "m_probability": 0.02094678487190169,
-                    "u_probability": 0.0013055356378573375,
+                    "m_probability": 0.021016093006866736,
+                    "u_probability": 0.0013453164328174369,
                     "fix_m_probability": false,
                     "fix_u_probability": false
                 },
                 {
                     "sql_condition": "array_length(list_intersect(\"nombre_dmeta_l\", \"nombre_dmeta_r\")) >= 1",
                     "label_for_charts": "Array intersection size >= 1",
-                    "m_probability": 0.009157532168590745,
-                    "u_probability": 0.00022974833293497936,
+                    "m_probability": 0.009230193443857605,
+                    "u_probability": 0.00019433975526160767,
                     "fix_m_probability": false,
                     "fix_u_probability": false
                 },
                 {
                     "sql_condition": "jaro_winkler_similarity(\"nombre_clean_l\", \"nombre_clean_r\") >= 0.7",
                     "label_for_charts": "Jaro-Winkler distance of nombre_clean >= 0.7",
-                    "m_probability": 0.028305312799890858,
-                    "u_probability": 0.018997083678419034,
+                    "m_probability": 0.028168297987907456,
+                    "u_probability": 0.01947288531569646,
                     "fix_m_probability": false,
                     "fix_u_probability": false
                 },
                 {
                     "sql_condition": "ELSE",
                     "label_for_charts": "All other comparisons",
-                    "m_probability": 0.0010623336382648172,
-                    "u_probability": 0.9789845123684274,
+                    "m_probability": 0.000999996236954675,
+                    "u_probability": 0.9785017137042789,
                     "fix_m_probability": false,
                     "fix_u_probability": false
                 }
             ],
-            "comparison_description": "NameComparison"
+            "comparison_description": "CustomComparison"
         },
         {
             "output_column_name": "ap1_clean",
@@ -118,8 +110,8 @@
                 {
                     "sql_condition": "\"ap1_clean_l\" = \"ap1_clean_r\"",
                     "label_for_charts": "Exact match on ap1_clean",
-                    "m_probability": 0.9574244638961823,
-                    "u_probability": 0.0015056699963238794,
+                    "m_probability": 0.9558091144919907,
+                    "u_probability": 0.0015836553501640245,
                     "fix_m_probability": false,
                     "fix_u_probability": false,
                     "tf_adjustment_column": "ap1_clean",
@@ -128,45 +120,45 @@
                 {
                     "sql_condition": "jaro_winkler_similarity(\"ap1_clean_l\", \"ap1_clean_r\") >= 0.92",
                     "label_for_charts": "Jaro-Winkler distance of ap1_clean >= 0.92",
-                    "m_probability": 0.02378400768091058,
-                    "u_probability": 0.0008702795904391005,
+                    "m_probability": 0.023947966768538588,
+                    "u_probability": 0.0008411614412258653,
                     "fix_m_probability": false,
                     "fix_u_probability": false
                 },
                 {
                     "sql_condition": "jaro_winkler_similarity(\"ap1_clean_l\", \"ap1_clean_r\") >= 0.88",
                     "label_for_charts": "Jaro-Winkler distance of ap1_clean >= 0.88",
-                    "m_probability": 0.010047310747656536,
-                    "u_probability": 0.0007730116758818491,
+                    "m_probability": 0.010049786549879746,
+                    "u_probability": 0.0007655025141565107,
                     "fix_m_probability": false,
                     "fix_u_probability": false
                 },
                 {
                     "sql_condition": "array_length(list_intersect(\"ap1_dmeta_l\", \"ap1_dmeta_r\")) >= 1",
                     "label_for_charts": "Array intersection size >= 1",
-                    "m_probability": 0.00735903690832932,
-                    "u_probability": 0.0011567184371448671,
+                    "m_probability": 0.007708837432544441,
+                    "u_probability": 0.0010959143764813085,
                     "fix_m_probability": false,
                     "fix_u_probability": false
                 },
                 {
                     "sql_condition": "jaro_winkler_similarity(\"ap1_clean_l\", \"ap1_clean_r\") >= 0.7",
                     "label_for_charts": "Jaro-Winkler distance of ap1_clean >= 0.7",
-                    "m_probability": 1.233242226521522e-09,
-                    "u_probability": 0.020953888010808167,
+                    "m_probability": 0.0009990010001120987,
+                    "u_probability": 0.020863622814752538,
                     "fix_m_probability": false,
                     "fix_u_probability": false
                 },
                 {
                     "sql_condition": "ELSE",
                     "label_for_charts": "All other comparisons",
-                    "m_probability": 0.0013851795336792046,
-                    "u_probability": 0.9747404322894021,
+                    "m_probability": 0.0014852937569345178,
+                    "u_probability": 0.9748501435032197,
                     "fix_m_probability": false,
                     "fix_u_probability": false
                 }
             ],
-            "comparison_description": "NameComparison"
+            "comparison_description": "CustomComparison"
         },
         {
             "output_column_name": "ap2_clean",
@@ -181,8 +173,8 @@
                 {
                     "sql_condition": "\"ap2_clean_l\" = \"ap2_clean_r\"",
                     "label_for_charts": "Exact match on ap2_clean",
-                    "m_probability": 0.9404403060570451,
-                    "u_probability": 0.001747733940123364,
+                    "m_probability": 0.9400349117227922,
+                    "u_probability": 0.0017594042416737453,
                     "fix_m_probability": false,
                     "fix_u_probability": false,
                     "tf_adjustment_column": "ap2_clean",
@@ -191,45 +183,45 @@
                 {
                     "sql_condition": "jaro_winkler_similarity(\"ap2_clean_l\", \"ap2_clean_r\") >= 0.92",
                     "label_for_charts": "Jaro-Winkler distance of ap2_clean >= 0.92",
-                    "m_probability": 0.015464169687306524,
-                    "u_probability": 0.0008577647811042576,
+                    "m_probability": 0.015437737082133307,
+                    "u_probability": 0.0009144552584268896,
                     "fix_m_probability": false,
                     "fix_u_probability": false
                 },
                 {
                     "sql_condition": "jaro_winkler_similarity(\"ap2_clean_l\", \"ap2_clean_r\") >= 0.88",
                     "label_for_charts": "Jaro-Winkler distance of ap2_clean >= 0.88",
-                    "m_probability": 0.008664975403523623,
-                    "u_probability": 0.0007597412366481119,
+                    "m_probability": 0.008775324790138183,
+                    "u_probability": 0.0007180893705716401,
                     "fix_m_probability": false,
                     "fix_u_probability": false
                 },
                 {
                     "sql_condition": "array_length(list_intersect(\"ap2_dmeta_l\", \"ap2_dmeta_r\")) >= 1",
                     "label_for_charts": "Array intersection size >= 1",
-                    "m_probability": 0.004145068411953548,
-                    "u_probability": 0.00121977019708139,
+                    "m_probability": 0.004302606528940438,
+                    "u_probability": 0.0011526101951633866,
                     "fix_m_probability": false,
                     "fix_u_probability": false
                 },
                 {
                     "sql_condition": "jaro_winkler_similarity(\"ap2_clean_l\", \"ap2_clean_r\") >= 0.7",
                     "label_for_charts": "Jaro-Winkler distance of ap2_clean >= 0.7",
-                    "m_probability": 0.0045245523602133065,
-                    "u_probability": 0.020230931247179177,
+                    "m_probability": 0.004550676559871038,
+                    "u_probability": 0.020397320042710113,
                     "fix_m_probability": false,
                     "fix_u_probability": false
                 },
                 {
                     "sql_condition": "ELSE",
                     "label_for_charts": "All other comparisons",
-                    "m_probability": 0.026760928079957967,
-                    "u_probability": 0.9751840585978637,
+                    "m_probability": 0.02689874331612482,
+                    "u_probability": 0.9750581208914543,
                     "fix_m_probability": false,
                     "fix_u_probability": false
                 }
             ],
-            "comparison_description": "NameComparison"
+            "comparison_description": "CustomComparison"
         },
         {
             "output_column_name": "sexo_clean",
@@ -244,21 +236,21 @@
                 {
                     "sql_condition": "\"sexo_clean_l\" = \"sexo_clean_r\"",
                     "label_for_charts": "Exact match on sexo_clean",
-                    "m_probability": 0.9988331733679796,
-                    "u_probability": 0.49996042606455,
+                    "m_probability": 0.9988429816616151,
+                    "u_probability": 0.500789918015079,
                     "fix_m_probability": false,
                     "fix_u_probability": false
                 },
                 {
                     "sql_condition": "ELSE",
                     "label_for_charts": "All other comparisons",
-                    "m_probability": 0.0011668266320203893,
-                    "u_probability": 0.5000395739354501,
+                    "m_probability": 0.0011570183383849135,
+                    "u_probability": 0.49921008198492095,
                     "fix_m_probability": false,
                     "fix_u_probability": false
                 }
             ],
-            "comparison_description": "ExactMatch"
+            "comparison_description": "CustomComparison"
         },
         {
             "output_column_name": "nac_clean",
@@ -273,8 +265,8 @@
                 {
                     "sql_condition": "\"nac_clean_l\" = \"nac_clean_r\"",
                     "label_for_charts": "Exact match on nac_clean",
-                    "m_probability": 1.0,
-                    "u_probability": 0.6741304899720741,
+                    "m_probability": 0.9990009990009991,
+                    "u_probability": 0.6700002365954999,
                     "fix_m_probability": false,
                     "fix_u_probability": false,
                     "tf_adjustment_column": "nac_clean",
@@ -283,13 +275,13 @@
                 {
                     "sql_condition": "ELSE",
                     "label_for_charts": "All other comparisons",
-                    "m_probability": 5.493660817470428e-19,
-                    "u_probability": 0.32586951002792586,
+                    "m_probability": 0.0009990009990009992,
+                    "u_probability": 0.32999976340450005,
                     "fix_m_probability": false,
                     "fix_u_probability": false
                 }
             ],
-            "comparison_description": "ExactMatch"
+            "comparison_description": "CustomComparison"
         }
     ]
 }

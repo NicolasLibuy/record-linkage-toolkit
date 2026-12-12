@@ -1,8 +1,8 @@
 # 1.2 What a single source can and cannot tell you
 
-Before deciding to link, it is worth being precise about what you are trying to
-escape. The two kinds of data a statistical office works with fail in opposite
-directions, and linkage is useful mainly because those failures do not overlap.
+Before deciding to link data sources, it is important to be clear about what each source offers,
+what it lacks, and how linkage can help address those limitations. Administrative and survey data
+have largely opposite strengths, so each can help make up for what the other lacks.
 
 ## Administrative data
 
@@ -71,6 +71,10 @@ extends coverage or measures how incomplete each one is. In each case the linked
 dataset inherits the strengths of one source in the dimension where the other is
 weak.
 
+This toolkit focuses on linking records that refer to the same person in different files. The files
+may be administrative registers, surveys or a census, in any combination. The worked example links
+two administrative registers that share no common identifier.
+
 ## Two ways of organising linkage
 
 There is a real distinction between linking data once and building something
@@ -79,7 +83,9 @@ toolkit applies to you.
 
 **Ad-hoc linkage** answers a specific question. A defined set of files, a defined
 population, a defined period. The link is created, the analysis is done, and the
-linked dataset is often deleted afterwards — the "link and destroy" model. Most
+linked dataset is often deleted afterwards: the "link and destroy" model. It is deleted because
+approval is usually given for one purpose and a limited period, and because keeping identifiable
+linked data for longer increases the risk of disclosure. Most
 first linkage projects are ad-hoc, and that is the right way to start: it keeps
 the approvals narrow and the risk contained.
 
@@ -140,8 +146,8 @@ country.
 
 The synthetic data in this toolkit were built for that problem, to support the
 development of the population register that Chile's national statistics office
-(INE) is building from administrative records. They reproduce the frequency and
-error structure of the identifying variables in Fonasa and Suseso, and they carry
+(INE) is building from administrative records. They are based on frequency tables
+of the identifying variables in Fonasa and Suseso, supplied by INE, and they carry
 no identifier at all: every link has to be made from the names and other
 characteristics, as it would be for the records held under a NIP or a NIC.
 

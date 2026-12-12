@@ -1,11 +1,27 @@
-# 5.2 Documented national practice
+# 5.2 Country practices and examples
 
-Four national cases, each read from the office's own published methodology rather
-than from secondary description. They are here because each settles a question
-this toolkit raises, using evidence from production rather than from a worked
-example.
+The following cases are each drawn from published documentation by the institutions responsible, not from
+secondary description. They are here because each settles a question this toolkit raises, using evidence from
+real systems rather than from a worked example.
 
-## United Kingdom — 2021 Census to Coverage Survey matching
+| | Country | Domain | Main method described |
+|:--|:--|:--|:--|
+| 5.2.1 | United Kingdom | Census coverage | Deterministic, then probabilistic, then clerical |
+| 5.2.2 | Uruguay | Population census | Deterministic, then probabilistic |
+| 5.2.3 | Colombia | Population register | Deterministic |
+| 5.2.4 | Chile | Social protection | Deterministic, on a national identifier |
+| 5.2.5 | Australia | Integrated population data | Probabilistic, with Splink; deterministic before |
+| 5.2.6 | England | Children's health, education and social care | See the source |
+| 5.2.7 | New Zealand | Integrated data for research | See the source |
+
+The last two are research data infrastructure rather than the production of official statistics. They are included
+because they show what permanent linked-data systems look like.
+
+If your office has a case to add, see [Submit your country case](country-case-examples.md).
+
+## 5.2.1 United Kingdom: census coverage
+
+*Matching the 2021 Census to the Census Coverage Survey.*
 
 **Source.** Office for National Statistics,
 [*Quality Control and Quality Assurance Strategy for 2021 Census to CCS Person and
@@ -53,7 +69,9 @@ parts. Even here, with a census, there is no full ground truth — the office
 estimates precision the way [chapter 2.8](../02_producing/evaluation.md)
 describes.
 
-## Uruguay — Combined Census 2023
+## 5.2.2 Uruguay: population census
+
+*The Combined Census of 2023.*
 
 **Source.** Instituto Nacional de Estadística (Uruguay),
 [*Metodología del Censo Combinado 2023*](https://www5.ine.gub.uy/documents/CENSO%202023/Metodolog%C3%ADa%20del%20Censo%20Combinado%202023.pdf).
@@ -64,7 +82,7 @@ of the census.
 
 The design is stepwise, and in the order this toolkit recommends. First a
 **deterministic** linkage on the statistical person identifier and date of birth.
-Then a **probabilistic** method based on Fellegi–Sunter models for what remains.
+Then a **probabilistic** method based on Fellegi–Sunter models for what remains (page 12).
 
 **What settles a question here.** Uruguay uses a probability threshold to make a
 population decision. Each person in the register is assigned a probability of
@@ -78,7 +96,9 @@ its strongest form: a threshold is a policy decision with consequences, taken
 deliberately and documented, not a technical default. The number of people the
 census counts depends on where that threshold sits, and the office says so.
 
-## Colombia — Statistical Population Base Register (REBP) 2018
+## 5.2.3 Colombia: population register
+
+*The Statistical Population Base Register (REBP) 2018.*
 
 **Source.** Departamento Administrativo Nacional de Estadística,
 [*Registro Estadístico Base Población REBP 2018*](https://www.dane.gov.co/files/investigaciones/poblacion/informes-estadisticas-sociodemograficas/2021-10-01-Registro-Estadistico-Base-Poblacion-REBP-2018.pdf),
@@ -88,7 +108,7 @@ DANE built a statistical population register from administrative sources and
 compared it against the 2018 census. The report is valuable for its candour about
 its own limitations.
 
-On method, in DANE's own words:
+On method, DANE says (page 29, our translation from Spanish):
 
 > The integration process was carried out deterministically, owing to the
 > computational capacity available at the time. This implies that, as greater
@@ -119,16 +139,23 @@ through interoperability arrangements within the national statistical system.
 That is barrier 2 of [chapter 4.1](../04_production/adoption-challenges.md) —
 access negotiated source by source — reported by an office that lived it.
 
-## Chile — Registro Social de Hogares
+## 5.2.4 Chile: social protection
+
+*The Registro Social de Hogares, the social registry of households.*
 
 **Source.** Ministerio de Desarrollo Social and World Bank,
-[*Registro Social de Hogares de Chile*](https://igualdad.cepal.org/es/digital-library/registro-social-de-hogares-de-chile)
+[*Registro Social de Hogares de Chile*](https://www.desarrollosocialyfamilia.gob.cl/storage/docs/RSH_paper_2.pdf)
 (Santiago, February 2018; ISBN 978-956-326-042-7).
 
 A contrasting case, and the reason it is included.
 
-The RSH combines household-reported information with administrative records from
-the State to classify households for social programme eligibility. Chile has a
+The [RSH](https://www.registrosocial.gob.cl/), maintained by the Ministry of Social Development and Family,
+combines information reported by households with administrative records held by the State: income, household
+composition, education, health, disability and pensions. It is used to determine eligibility for subsidies and
+social programmes, so a linkage error is not a slightly wrong estimate. It is a household that does or does not
+receive a benefit.
+
+Chile has a
 universal national identifier, the RUN, and the system is built on it — so the
 integration is largely **deterministic**. There is no Fellegi–Sunter model at the
 centre of this system, and there does not need to be one.
@@ -151,37 +178,117 @@ provisional number rather than the RUN cannot be followed from one system to
 another, and the synthetic registers were built to develop the probabilistic
 linkage those records need ([chapter 1.2](../01_why/limits-of-single-source.md)).
 
-## What these four have in common
+## 5.2.5 Australia: integrated population data
 
-**Nobody relies on one method.** Every case that could combine deterministic and
-probabilistic did.
+*The Person Linkage Spine and the National Disability Data Asset.*
 
-**Where quality targets exist, they are set before building** — and the UK
-translates them into counts.
+**Sources.** Australian Bureau of Statistics (ABS),
+[Person Linkage Spine](https://www.abs.gov.au/statistics/data-integration/integrated-data/person-level-integrated-data-asset-plida/person-linkage-spine)
+(November 2026) and
+[National Disability Data Asset](https://www.abs.gov.au/statistics/data-integration/integrated-data/national-disability-data-asset)
+(January 2026); Frazer (2020),
+[*Person Spine Linkage Methodology and Maintenance*](https://doi.org/10.23889/ijpds.v5i5.1566);
+Nunan and others (2024),
+[*Collaborating across government agencies to combine linkage processes and algorithms to create an Australian National Linkage Spine*](https://doi.org/10.23889/ijpds.v9i5.2818);
+NDDA program team, [*Responses to questions*](https://content.ndrp.org.au/hubfs/NDDA%20responses_ETA_Disability%20Data.pdf)
+(May 2026); Department of Social Services,
+[Council nomination page](https://engage.dss.gov.au/the-national-disability-data-asset-council-community-member-nomination/)
+(2024); Australian Government,
+[media release](https://ministers.treasury.gov.au/ministers/andrew-leigh-2022/media-releases/world-first-data-asset-improve-outcomes-people)
+(December 2024).
 
-**The uncertain middle is staffed, not thresholded away.** Where the stakes are
-high enough, clerical review is a stage of the pipeline with people assigned to
-it.
+### The Person Linkage Spine
 
-**Limitations are published.** DANE names its compute constraint and its access
-problem; ONS documents that precision is estimated from a sample rather than
-known. Neither weakens the work; both make it usable by someone else.
+Australians have no single identifier that is used across government datasets. The ABS answer is a **spine**: one
+list of people, built by linking three core sources: health insurance enrolments, social security payments and the tax
+register. Every other dataset is linked to the spine once, and datasets are then combined through it. The spine
+is kept separate from the rest of the data, which protects privacy. It underpins the Person Level Integrated Data
+Asset (PLIDA), which brings together data on health, education, income, employment and the census.
 
-## Proposed: Statistics Norway, business register
+The method has changed over time. The spine was first built with staged **deterministic** linkage. The June 2026
+version was built with **Splink**, the probabilistic tool used in this toolkit. The ABS says this is much more efficient
+to process, "while maintaining linkage quality comparable to previous deterministic approaches".
 
-Suggested by UNSD during the review of this toolkit's outline as an external
-practice worth documenting: the use of record linkage in Statistics Norway's
-business register.
+### The National Disability Data Asset
 
-It is named here as a placeholder rather than written up, because no primary
-source for it has been located. **If you can point to published documentation of
-this case, please [open an issue](https://github.com/NicolasLibuy/record-linkage-toolkit/issues).**
+The National Disability Data Asset (NDDA) set out to link data on people with disability held by the Australian
+Government and by the states and territories. It is led by the Department of Health, Disability and Ageing, with the ABS
+and the Australian Institute of Health and Welfare (AIHW).
 
-The alternative — describing a case from memory or from secondary summaries — is
-exactly what the rest of this page avoids.
+**Governed with the people the data is about.** This is its most distinctive feature:
 
----
+- A **Council** of twelve members: three from the Australian Government, three from the states and territories, three
+  independent experts on disability or data, and three from the disability community.
+- A **Charter** that sets out acceptable and unacceptable uses of the data. People with disability had a key role in
+  writing it, and ministers endorsed it in June 2024.
+- An **ethical oversight panel** of five non-government members, which advises on whether a research project should
+  go ahead. The final decision stays with the institutions that hold the data.
 
-Contributions of further documented cases are welcome. See
-[Country case examples](country-case-examples.md) for what qualifies and how to
-submit one.
+**Linked across agencies with different methods.** The ABS and AIHW designed a joint National Linkage Spine for the
+asset. It combined the deterministic algorithm of the first with the probabilistic and machine-learning algorithms of
+the second, after a joint team had agreed on terms and on how to prepare the data.
+
+**Changed by its legal basis.** Some datasets were linked, and a first release followed in December 2024. But the separate
+asset depended on a 2022 data-sharing law, and in 2025 it became clear that the research could not be delivered under it.
+For now the program works through two existing assets, PLIDA and AIHW's National Health Data Hub, each with its own legal
+basis. The Council and the ethics panel continue.
+
+**What settles a question here.** Four things.
+
+First, linkage can be **shared infrastructure**. Linking each dataset once to a spine, instead of linking files in pairs for
+every project, avoids repeating the work. The spine is updated at least once a year, so it also has an owner and a calendar,
+as [chapter 4.2](../04_production/enabling-environment.md) recommends.
+
+Second, a probabilistic method does not have to beat a good deterministic one on quality to be worth adopting. Here the
+reported gain was in processing. The ABS page gives no error rates, so the comparison cannot be checked from what is
+published there.
+
+Third, the **legal basis** can decide the design. The method and the governance were in place, and the law still determined
+which asset could be used. That is the first barrier in [chapter 4.1](../04_production/adoption-challenges.md).
+
+Fourth, the people described in the data can have a formal say in how it is used. That goes further than consultation, and
+it is an option for any linkage about a group that has reason to be cautious.
+
+## 5.2.6 England: children's health, education and social care
+
+*ECHILD, Education and Child Health Insights from Linked Data.*
+
+**Source.** [ECHILD project website](https://www.echild.ac.uk/).
+
+ECHILD links health, education and social care records for children in England. That makes it possible to study
+questions that had been split across institutional boundaries: how health conditions affect school attainment, how
+special educational needs relate to hospital contact, how children known to social care fare educationally. Access is
+through a secure environment, restricted to accredited researchers working on approved public-benefit projects, under
+the Five Safes framework.
+
+**What settles a question here.** No new data was collected. The records already existed in the health system and the
+education system. What ECHILD added was the link between them, and controlled conditions for using it.
+
+## 5.2.7 New Zealand: integrated data for research
+
+*The Integrated Data Infrastructure (IDI).*
+
+**Source.** Stats NZ, [Integrated data](https://www.stats.govt.nz/integrated-data/).
+
+The IDI is a large research database that brings together administrative data from across government (education,
+health, benefits and social services, migration, justice) with census and survey data, about people and households. It
+has been used for work on child and youth wellbeing, on identifying need earlier, and on how contact with one public
+service predicts contact with another.
+
+**What settles a question here.** The IDI is closer to a permanent piece of statistical infrastructure than to a
+project. It is maintained, updated and documented as an asset in its own right, and it supports many analyses rather
+than one. That is the second of the two models in [chapter 1.2](../01_why/limits-of-single-source.md).
+
+## What these cases have in common
+
+**The method follows the identifiers.** Chile's register links on a national identifier and needs nothing more. The
+United Kingdom and Uruguay start with deterministic rules and use a probabilistic method for what remains. Colombia used
+deterministic linkage and says what it would gain by adding the other. Australia moved its spine from one to the other.
+
+**Quality targets can be set before building.** The UK does this, and translates them into counts.
+
+**Uncertain cases can be reviewed by people.** In the UK census, clerical review is a stage of the pipeline with staff
+assigned to it.
+
+**Limitations are published.** DANE names its computing constraint and its access problem. ONS documents that precision is
+estimated from a sample rather than known. Neither weakens the work; both make it usable by someone else.
