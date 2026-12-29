@@ -1,10 +1,12 @@
 # 5.3 Submit your country case
 
 If you would like your country's example to be included in
-[section 5.2](other-practices.md), please submit it to UNSD.
+[section 5.2](other-practices.md), please submit it to UNSD with the online form:
+
+**[Submit your country case](https://forms.cloud.microsoft/pages/responsepage.aspx?id=2zWeD09UYE-9zF6kFubccETXM9iCOa9Pq2cittck2NhUNTdZRzNSTVFHNVVPVzgzQVBXUE9SUVpRNi4u&route=shorturl&b2b=true)**
 
 ```{note}
-An online submission form is being prepared, and the link will be added here. Until then, please
+If the form asks you to sign in and you cannot, please
 [open an issue](https://github.com/NicolasLibuy/record-linkage-toolkit/issues) and UNSD will get in touch.
 ```
 
@@ -53,7 +55,7 @@ Splink. What is being documented is the *practice*, not the tool.
 
 ## How to contribute a case
 
-Make your submission to UNSD as described at the top of this page. A case write-up is short, one to two pages, and should
+Send your case to UNSD with the [online form](https://forms.cloud.microsoft/pages/responsepage.aspx?id=2zWeD09UYE-9zF6kFubccETXM9iCOa9Pq2cittck2NhUNTdZRzNSTVFHNVVPVzgzQVBXUE9SUVpRNi4u&route=shorturl&b2b=true). A case write-up is short, one to two pages, and should
 cover the following. Nothing here requires disclosing anything confidential; if a question
 cannot be answered publicly, say so, which is itself informative.
 

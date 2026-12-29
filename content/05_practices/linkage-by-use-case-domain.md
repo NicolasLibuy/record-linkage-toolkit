@@ -46,13 +46,14 @@ system and not another create apparent survivors.
 
 **What an error costs.** A false match merges two people's clinical histories,
 which is both a statistical error and, in some uses, a safety issue. Precision
-usually dominates.
+usually dominates. England's ECHILD ([chapter 5.2](other-practices.md)) links health
+records to education and social care.
 
 ## Population and household registers
 
 **Typical linkage.** Building or maintaining a statistical population register
 from several administrative sources; deduplicating within it; linking a census to
-it.
+it, or to the survey that measures its coverage.
 
 **Identifiers.** The best case if a national identifier is well populated. The
 hard part is rarely the linkage and usually the *rules*: who counts as resident,
@@ -64,8 +65,9 @@ Addresses change constantly. Deduplication errors propagate into everything
 downstream.
 
 **What an error costs.** Both directions matter, because the register is an input
-to everything else. Uruguay's and Colombia's cases in
-[chapter 5.2](other-practices.md) are both of this kind.
+to everything else. In [chapter 5.2](other-practices.md), the cases of the United
+Kingdom, Uruguay and Colombia are of this kind, and so is Australia's Person
+Linkage Spine.
 
 ## Migration
 
@@ -107,7 +109,8 @@ toolkit's synthetic data ([chapter 1.2](../01_why/limits-of-single-source.md)).
 an individual, if the linkage informs entitlement rather than statistics. Where
 that is the case, precision should dominate and a clerical review stage is
 usually warranted. Chile's Registro Social de Hogares
-([chapter 5.2](other-practices.md)) is an operational system of this kind.
+([chapter 5.2](other-practices.md)) is an operational system of this kind. Australia's
+National Disability Data Asset, in the same chapter, supports research instead.
 
 ## Business and economic registers
 
@@ -143,7 +146,8 @@ error.
 
 **What an error costs.** Missed matches look like people leaving the system, which
 in outcome statistics is exactly the signal being measured. A linkage that loses
-people will report dropout that did not happen.
+people will report dropout that did not happen. ECHILD
+([chapter 5.2](other-practices.md)) is an example that includes education records.
 
 ## Across all domains
 

@@ -4,22 +4,24 @@ The following cases are each drawn from published documentation by the instituti
 secondary description. They are here because each settles a question this toolkit raises, using evidence from
 real systems rather than from a worked example.
 
+The domains are the ones described in [chapter 5.1](linkage-by-use-case-domain.md). Some cases belong to more than one.
+
 | | Country | Domain | Main method described |
 |:--|:--|:--|:--|
-| 5.2.1 | United Kingdom | Census coverage | Deterministic, then probabilistic, then clerical |
-| 5.2.2 | Uruguay | Population census | Deterministic, then probabilistic |
-| 5.2.3 | Colombia | Population register | Deterministic |
+| 5.2.1 | United Kingdom | Population and household registers | Deterministic, then probabilistic, then clerical |
+| 5.2.2 | Uruguay | Population and household registers | Deterministic, then probabilistic |
+| 5.2.3 | Colombia | Population and household registers | Deterministic |
 | 5.2.4 | Chile | Social protection | Deterministic, on a national identifier |
-| 5.2.5 | Australia | Integrated population data | Probabilistic, with Splink; deterministic before |
-| 5.2.6 | England | Children's health, education and social care | See the source |
-| 5.2.7 | New Zealand | Integrated data for research | See the source |
+| 5.2.5 | Australia | Population and household registers; Social protection | Probabilistic, with Splink; deterministic before |
+| 5.2.6 | England | Health; Education and labour; Social protection | See the source |
+| 5.2.7 | New Zealand | Several domains | See the source |
 
 The last two are research data infrastructure rather than the production of official statistics. They are included
 because they show what permanent linked-data systems look like.
 
 If your office has a case to add, see [Submit your country case](country-case-examples.md).
 
-## 5.2.1 United Kingdom: census coverage
+## 5.2.1 United Kingdom: population and household registers
 
 *Matching the 2021 Census to the Census Coverage Survey.*
 
@@ -69,7 +71,7 @@ parts. Even here, with a census, there is no full ground truth — the office
 estimates precision the way [chapter 2.8](../02_producing/evaluation.md)
 describes.
 
-## 5.2.2 Uruguay: population census
+## 5.2.2 Uruguay: population and household registers
 
 *The Combined Census of 2023.*
 
@@ -96,7 +98,7 @@ its strongest form: a threshold is a policy decision with consequences, taken
 deliberately and documented, not a technical default. The number of people the
 census counts depends on where that threshold sits, and the office says so.
 
-## 5.2.3 Colombia: population register
+## 5.2.3 Colombia: population and household registers
 
 *The Statistical Population Base Register (REBP) 2018.*
 
@@ -178,7 +180,7 @@ provisional number rather than the RUN cannot be followed from one system to
 another, and the synthetic registers were built to develop the probabilistic
 linkage those records need ([chapter 1.2](../01_why/limits-of-single-source.md)).
 
-## 5.2.5 Australia: integrated population data
+## 5.2.5 Australia: population and household registers; social protection
 
 *The Person Linkage Spine and the National Disability Data Asset.*
 
@@ -249,7 +251,7 @@ which asset could be used. That is the first barrier in [chapter 4.1](../04_prod
 Fourth, the people described in the data can have a formal say in how it is used. That goes further than consultation, and
 it is an option for any linkage about a group that has reason to be cautious.
 
-## 5.2.6 England: children's health, education and social care
+## 5.2.6 England: health; education and labour; social protection
 
 *ECHILD, Education and Child Health Insights from Linked Data.*
 
@@ -264,7 +266,7 @@ the Five Safes framework.
 **What settles a question here.** No new data was collected. The records already existed in the health system and the
 education system. What ECHILD added was the link between them, and controlled conditions for using it.
 
-## 5.2.7 New Zealand: integrated data for research
+## 5.2.7 New Zealand: several domains
 
 *The Integrated Data Infrastructure (IDI).*
 

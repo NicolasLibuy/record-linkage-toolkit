@@ -73,7 +73,7 @@ A living section, open to offices beyond the original cohort.
 | Page | Status | Scope |
 |:--|:--|:--|
 | `linkage-by-use-case-domain.md` | ✅ | Organised by domain: civil registration and vital statistics, health, migration, social protection, business and population registers, with the identifiers and failure modes typical of each |
-| `country-case-examples.md` | ✅ | 5.3, how to submit a case: the criterion and a submission outline. Only linkage in production or in use is published. UNSD is preparing the form |
+| `country-case-examples.md` | ✅ | 5.3, how to submit a case: the criterion and a submission outline. Only linkage in production or in use is published. Cases are sent through the UNSD form |
 | `other-practices.md` | ✅ | Externally documented national cases, each verified against the primary document: UK (ONS/UKSA), Uruguay (INE, Censo Combinado 2023), Colombia (DANE REBP; DANE/JEP/CEV/HRDAG deduplication), Chile (Registro Social de Hogares, as a contrasting deterministic case), England (ECHILD) and New Zealand (IDI), and Australia (ABS Person Linkage Spine, included with the agreement of ABS) |
 
 ## Section 6 — Reference materials
@@ -110,7 +110,8 @@ API behaviour checked against `splink==4.0.17`:
 
 ## Open items
 
-- Licence choice (currently CC BY 4.0 for text, MIT for code) to confirm with UNSD.
+- Licence: CC BY 4.0 for text and data, MIT for code. Raised with UNSD in December 2026, no objection received.
+- The UNSD form for country cases asks users to sign in. Once UNSD opens it to anyone, the note in 5.3 can go.
 - Statistics Norway business register: removed until a published reference is available.
-- Where the toolkit will be hosted, to confirm with UNSD. Files that contain the current address: `README.md`, `CITATION.cff`, `docs/_config.yml`, `content/00_front/how-to-use.md`, `content/00_front/contributors.md`, `content/05_practices/country-case-examples.md`, `content/07_faq/faq.md`.
+- UNSD will host a copy on its website, from the Markdown files (confirmed 24 December 2026); this repository stays the source. Once the UNSD address is known, add it here. Files that contain the current address: `README.md`, `CITATION.cff`, `docs/_config.yml`, `content/00_front/how-to-use.md`, `content/00_front/contributors.md`, `content/05_practices/country-case-examples.md`, `content/07_faq/faq.md`.
 - Which country cases, if any, meet the production criterion, following the bilateral sessions of 14–15 September 2026.
